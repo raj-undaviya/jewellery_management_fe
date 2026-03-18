@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #ec5b13;
+  --color-accent-gold: #d4af37;
+  --color-background-light: #f8f6f6;
+  --color-background-dark: #120d0b;
+  --font-display: "Public Sans", sans-serif;
+
+  --color-obsidian: #0a0c10;
+  --color-charcoal: #161b22;
+  --color-gold: #c5a059;
+  --color-gold-light: #e5c58b;
+  --font-sans: "Inter", sans-serif;
+  --font-serif: "Playfair Display", serif;
+  --radius-twelve: 12px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-background-dark);
+  color: #ffffff;
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #d4af37 0%, #f1d592 50%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-overlay {
+  background: linear-gradient(to bottom, rgba(18, 13, 11, 0.2) 0%, rgba(18, 13, 11, 0.9) 100%);
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Glowing aura effect similar to SCREEN_3 search bar background */
+.hero-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(197, 160, 89, 0.15) 0%, rgba(10, 12, 16, 0) 70%);
+  filter: blur(60px);
+  z-index: 0;
+}
+
+/* Subtle border glow for cards */
+.card-aura {
+  box-shadow: 0 0 20px rgba(197, 160, 89, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-aura:hover {
+  border: 1px solid rgba(197, 160, 89, 0.3);
+  transition: all 0.4s ease;
+}

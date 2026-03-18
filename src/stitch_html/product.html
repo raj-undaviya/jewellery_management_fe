@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d4af35",
+                        "background-light": "#f8f7f6",
+                        "background-dark": "#201d12",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display">
+    <div class="relative flex min-h-screen flex-col">
+        <!-- Header -->
+        <header
+            class="border-b border-primary/10 px-6 lg:px-20 py-4 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-12">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-3xl">diamond</span>
+                        <h2 class="text-xl font-extrabold tracking-widest">MUSE</h2>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-semibold hover:text-primary transition-colors uppercase tracking-wider"
+                            href="#">Collections</a>
+                        <a class="text-sm font-semibold hover:text-primary transition-colors uppercase tracking-wider"
+                            href="#">New Arrivals</a>
+                        <a class="text-sm font-semibold hover:text-primary transition-colors uppercase tracking-wider"
+                            href="#">Bespoke</a>
+                    </nav>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="hidden sm:flex items-center bg-primary/5 rounded px-3 py-1.5 border border-primary/10">
+                        <span class="material-symbols-outlined text-primary text-sm">search</span>
+                        <input
+                            class="bg-transparent border-none focus:ring-0 text-sm w-32 lg:w-48 placeholder:text-slate-400"
+                            placeholder="Search MUSE" type="text" />
+                    </div>
+                    <div class="flex gap-4">
+                        <button class="hover:text-primary transition-colors"><span
+                                class="material-symbols-outlined">favorite</span></button>
+                        <button class="hover:text-primary transition-colors relative">
+                            <span class="material-symbols-outlined">shopping_bag</span>
+                            <span
+                                class="absolute -top-1 -right-1 bg-primary text-[10px] text-white rounded-full w-4 h-4 flex items-center justify-center">1</span>
+                        </button>
+                        <button class="hover:text-primary transition-colors"><span
+                                class="material-symbols-outlined">person</span></button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main class="flex-1 max-w-7xl mx-auto w-full px-6 lg:px-20 py-8">
+            <!-- Breadcrumbs -->
+            <nav class="flex items-center gap-2 text-xs uppercase tracking-widest text-slate-500 mb-8">
+                <a class="hover:text-primary" href="#">Home</a>
+                <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+                <a class="hover:text-primary" href="#">Engagement Rings</a>
+                <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+                <span class="text-slate-900 dark:text-slate-100 font-bold">Diamond Solitaire</span>
+            </nav>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+                <!-- Left: Image Gallery -->
+                <div class="flex flex-col gap-4">
+                    <div
+                        class="aspect-[4/5] bg-white dark:bg-slate-800 rounded overflow-hidden relative group cursor-zoom-in">
+                        <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            data-alt="Luxury diamond solitaire ring in yellow gold"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0e54bDDgmRujDVjS--y8w8lIPkdc1dNjTVC1I-v4ms1QncP8HFrbDYBLyLUr8HFvGM_X3BLlOpr84WAglCKcD28oklFL7hlj1gd8-grIK_zhquttpxuMfRPfEUW1uNVsFNocVGX0zaRfAFnU2cm9UhyWi0GMegmUs__hPAn8p7s5gRmymKUjM7kFGzb9MVmdBQ8bW1bS4ZRcm-5iST6dXO6ycYEh7grCdENx_llRpCiEPZ_3GAsTqlcEBqZ1BMP_fBKdjsrtqsz4" />
+                        <div
+                            class="absolute top-4 left-4 bg-white/90 px-3 py-1 rounded text-[10px] font-bold tracking-tighter uppercase text-slate-900">
+                            High Definition</div>
+                    </div>
+                    <div class="flex gap-4 overflow-x-auto no-scrollbar py-2">
+                        <button class="min-w-[100px] aspect-square rounded border-2 border-primary overflow-hidden">
+                            <img class="w-full h-full object-cover" data-alt="Front view of diamond ring"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxb0toDXbLZBc9kqcIqFun9aviQbbNhh1qrA_zz1XF2aLlGw8MXTJ6ABks3McUAMforgLFMvI0LL3I7kcSdL3b0_f5kmkR6R2zcGAnt9e8UmAs0NL6DDt-tcshxZyfeN302lo0L9jznFUDo8s34xnvE3lj8bttEjxU2RTPc4NgkRdqE0V1GJ0TckLVfK1iTYoVxqCcCxCiVzqYLp-sCLqSKWoio6IUMZ3Mecq0SRfujGMkWcPGjIRoxP0jBwswlKwYvHlNVs2kAPQ" />
+                        </button>
+                        <button
+                            class="min-w-[100px] aspect-square rounded border border-primary/10 overflow-hidden opacity-60 hover:opacity-100 transition-opacity">
+                            <img class="w-full h-full object-cover" data-alt="Side view of solitaire ring setting"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_-ouf_P12OjMso1inzN9mZeVyYvmvTnx4uq8t2UZU3Q_p2gpwMUreoH6drsNFm5nI-BXEMjUm2RgX2bwINMl3gUqsWXQrXawYc2nRE_28i16-TeZ31Vi6CGQCsENcb1eg1C7U1A6H3iPavTB6XFB2QuH2ThvVdJGuK-sxgIJ6LemKH6TCBh-7lhDehCMNL3Q4HdWGJXubSF1U_vOOxH7qeeRZrEyL-4syRceqOkpWYDz_w3xPuxd0pHfXavN9fFHr5NqqC6WKBPU" />
+                        </button>
+                        <button
+                            class="min-w-[100px] aspect-square rounded border border-primary/10 overflow-hidden opacity-60 hover:opacity-100 transition-opacity">
+                            <img class="w-full h-full object-cover" data-alt="Diamond ring in a luxury velvet box"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2M1mk5CJ3co50Lg1wR0awn2d6YIfSRpUAftsybujp5Y94xfvXyULLfqxn1tZhRqesI1Hcy9-RBkwfcM2WA0P1-rHVBn32OfYtMu33jRT313h8V_gQKlyK5falxdaLSkko2jUEbqpKaIY1ht16-JrbMDnQj-ouPvTP_VVQikdirH-ZQBL9PHBzxoXcAkHLZJAxIte-mKjJkYG9yt_bQK3UDuPZ3b6cgClhDYxcoOvprrXFflX-Lg-NObyW_FwI1WKEQ7iPqCTBkVk" />
+                        </button>
+                        <button
+                            class="min-w-[100px] aspect-square rounded border border-primary/10 overflow-hidden opacity-60 hover:opacity-100 transition-opacity">
+                            <img class="w-full h-full object-cover" data-alt="Model wearing a diamond solitaire ring"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV88Xs7f_GxiUZqKpzCHdrxoHIw7LtOSwnDv9eA4gLR1cqrz7RPYiEHmguzhEwVuQncIJDn2kA4e6IkByrLN53U8KcbFQQbg3K2K7lzi7m0oIC_eCqWdSzNLjCG7wXcS6O1IE_KCKrbOH5dQ7R3RoZGFSfVE2fbTTKTiBJwmKKk15WuYIv6VyQHu7Bq0UdnXkZ0aRfC_SqLvczuaxJ00mTJkqGZkfxuE5OUJ1lnwa3DKNPDA_tJLznHP4xAHiuMG4MHzaAIfvhpPk" />
+                        </button>
+                    </div>
+                </div>
+                <!-- Right: Product Info -->
+                <div class="flex flex-col gap-8">
+                    <div class="space-y-2">
+                        <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">Solitaire
+                            Gold Ring</h1>
+                        <p class="text-primary font-bold text-2xl">$3,450.00</p>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-sm font-bold uppercase tracking-widest mb-4">Metal &amp; Finish</h3>
+                            <div class="flex gap-3">
+                                <button
+                                    class="w-10 h-10 rounded-full border-2 border-primary bg-[#E6BE8A] ring-offset-2 ring-2 ring-transparent transition-all"
+                                    title="18kt Yellow Gold"></button>
+                                <button
+                                    class="w-10 h-10 rounded-full border border-primary/20 bg-[#E5E4E2] transition-all hover:border-primary"
+                                    title="Platinum"></button>
+                                <button
+                                    class="w-10 h-10 rounded-full border border-primary/20 bg-[#F3D1C1] transition-all hover:border-primary"
+                                    title="Rose Gold"></button>
+                            </div>
+                            <p class="mt-2 text-xs text-slate-500 uppercase font-medium">18kt Yellow Gold Selected</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 border-y border-primary/10 py-6">
+                            <div class="space-y-1">
+                                <p class="text-[10px] uppercase text-slate-500 font-bold tracking-tighter">Purity</p>
+                                <p class="text-sm font-semibold">18KT (750)</p>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-[10px] uppercase text-slate-500 font-bold tracking-tighter">Approx.
+                                    Weight</p>
+                                <p class="text-sm font-semibold">3.85 Grams</p>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-[10px] uppercase text-slate-500 font-bold tracking-tighter">Diamond Carat
+                                </p>
+                                <p class="text-sm font-semibold">1.50 ct.</p>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-[10px] uppercase text-slate-500 font-bold tracking-tighter">Diamond
+                                    Clarity</p>
+                                <p class="text-sm font-semibold">VVS1 / E Grade</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-3">
+                            <button
+                                class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded transition-all uppercase tracking-widest flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-xl">shopping_cart</span>
+                                Add to Cart
+                            </button>
+                            <button
+                                class="w-full bg-primary/10 hover:bg-primary/20 text-slate-900 dark:text-slate-100 font-bold py-4 rounded transition-all uppercase tracking-widest flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-xl">favorite</span>
+                                Add to Wishlist
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">verified</span>
+                                <span class="text-[10px] font-bold uppercase tracking-widest">Certified GIA</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">local_shipping</span>
+                                <span class="text-[10px] font-bold uppercase tracking-widest">Free Shipping</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">history</span>
+                                <span class="text-[10px] font-bold uppercase tracking-widest">30 Day Return</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tabs: Description & Reviews -->
+            <div class="mt-20 border-t border-primary/10 pt-12">
+                <div class="flex gap-12 border-b border-primary/10 mb-8">
+                    <button
+                        class="pb-4 border-b-2 border-primary text-sm font-extrabold uppercase tracking-widest">Product
+                        Details</button>
+                    <button
+                        class="pb-4 border-b-2 border-transparent text-slate-400 hover:text-slate-600 text-sm font-extrabold uppercase tracking-widest transition-all">Reviews
+                        (24)</button>
+                    <button
+                        class="pb-4 border-b-2 border-transparent text-slate-400 hover:text-slate-600 text-sm font-extrabold uppercase tracking-widest transition-all">Shipping
+                        Info</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                    <div class="md:col-span-2 space-y-6">
+                        <h2 class="text-2xl font-bold tracking-tight">The Timeless Solitaire</h2>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Crafted to symbolize a lifetime of love, this exquisite 1.5 Carat Diamond Solitaire Ring is
+                            the epitome of luxury and grace. Each diamond is hand-selected for its exceptional
+                            brilliance and mounted in a bespoke 18kt yellow gold 4-prong setting designed to maximize
+                            light performance.
+                        </p>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            The slim, polished band provides a modern yet classic silhouette that complements the center
+                            stone perfectly. Every MUSE ring comes with an official GIA certification and a lifetime
+                            warranty on craftsmanship.
+                        </p>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-sm font-medium">
+                                <span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                Hand-forged in ethical recycled 18kt gold
+                            </li>
+                            <li class="flex items-center gap-3 text-sm font-medium">
+                                <span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                Conflict-free, GIA certified diamond
+                            </li>
+                            <li class="flex items-center gap-3 text-sm font-medium">
+                                <span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                High-polish finish with comfort-fit band
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="bg-primary/5 p-6 rounded border border-primary/10">
+                            <h3 class="font-bold text-sm uppercase tracking-widest mb-4">Customer Rating</h3>
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="flex text-primary">
+                                    <span class="material-symbols-outlined fill-1">star</span>
+                                    <span class="material-symbols-outlined fill-1">star</span>
+                                    <span class="material-symbols-outlined fill-1">star</span>
+                                    <span class="material-symbols-outlined fill-1">star</span>
+                                    <span class="material-symbols-outlined fill-1">star</span>
+                                </div>
+                                <span class="font-bold text-lg">4.9/5</span>
+                            </div>
+                            <p class="text-xs text-slate-500 uppercase font-bold mb-6">Based on 24 verified purchasers
+                            </p>
+                            <div class="space-y-4">
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold uppercase tracking-tighter">
+                                        <span>"Perfect Clarity"</span>
+                                        <span>- Sarah M.</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 italic">"The stone is even more brilliant in
+                                        person. Truly breathtaking."</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold uppercase tracking-tighter">
+                                        <span>"Fast Delivery"</span>
+                                        <span>- James L.</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 italic">"Arrived in 2 days. Packaging was high-end
+                                        and secure."</p>
+                                </div>
+                            </div>
+                            <button
+                                class="w-full mt-6 text-xs font-bold text-primary uppercase border-b border-primary w-fit pb-1 hover:text-primary/70">Read
+                                all reviews</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- Footer -->
+        <footer class="bg-background-dark text-slate-100 py-16 px-6 lg:px-20 mt-20">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary text-3xl">diamond</span>
+                        <h2 class="text-xl font-extrabold tracking-widest">MUSE</h2>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Empowering moments through jewellery since 1994. Curated brilliance, ethically sourced, and
+                        handcrafted for you.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center hover:bg-primary hover:border-primary transition-all"
+                            href="#">
+                            <svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+                                <path
+                                    d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z">
+                                </path>
+                            </svg>
+                        </a>
+                        <a class="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center hover:bg-primary hover:border-primary transition-all"
+                            href="#">
+                            <svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+                                <path
+                                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <h3 class="font-bold text-sm uppercase tracking-widest">Shop</h3>
+                    <ul class="space-y-3 text-slate-400 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Engagement Rings</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Wedding Bands</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Fine Jewellery</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Bespoke Designs</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h3 class="font-bold text-sm uppercase tracking-widest">About</h3>
+                    <ul class="space-y-3 text-slate-400 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Our Story</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Ethical Sourcing</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Store Locator</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Careers</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-6">
+                    <h3 class="font-bold text-sm uppercase tracking-widest">Newsletter</h3>
+                    <p class="text-slate-400 text-sm">Join the Muse circle for exclusive early access and luxury
+                        updates.</p>
+                    <div class="flex">
+                        <input
+                            class="bg-slate-800 border-none w-full text-sm px-4 py-3 focus:ring-1 focus:ring-primary rounded-l"
+                            placeholder="Email Address" type="email" />
+                        <button
+                            class="bg-primary text-white px-4 py-3 rounded-r font-bold text-sm uppercase tracking-widest">Join</button>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="max-w-7xl mx-auto pt-16 mt-16 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-slate-500 text-[10px] uppercase font-bold tracking-widest">© 2024 MUSE Fine Jewellery.
+                    All Rights Reserved.</p>
+                <div class="flex gap-8 text-[10px] uppercase font-bold tracking-widest text-slate-500">
+                    <a class="hover:text-primary transition-colors" href="#">Privacy</a>
+                    <a class="hover:text-primary transition-colors" href="#">Terms</a>
+                    <a class="hover:text-primary transition-colors" href="#">Accessibility</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

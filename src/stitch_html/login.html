@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>MUSE Premium Login Screen</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Noto+Sans:wght@400;500;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#edbc1d",
+                        "background-light": "#f8f8f6",
+                        "background-dark": "#221e10",
+                    },
+                    fontFamily: {
+                        "display": ["Noto Serif", "serif"],
+                        "sans": ["Noto Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans', sans-serif;
+        }
+
+        .font-serif {
+            font-family: 'Noto Serif', serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+    <div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+            <!-- Header Component -->
+            <header
+                class="flex items-center justify-between whitespace-nowrap border-b border-solid border-primary/10 px-6 md:px-20 py-6">
+                <div class="flex items-center gap-3 text-slate-900 dark:text-slate-100">
+                    <div class="size-6 text-primary">
+                        <svg fill="currentColor" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M4 42.4379C4 42.4379 14.0962 36.0744 24 41.1692C35.0664 46.8624 44 42.2078 44 42.2078L44 7.01134C44 7.01134 35.068 11.6577 24.0031 5.96913C14.0971 0.876274 4 7.27094 4 7.27094L4 42.4379Z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-serif font-bold tracking-widest">MUSE</h1>
+                </div>
+                <div class="hidden md:flex flex-1 justify-end gap-10">
+                    <div class="flex items-center gap-10">
+                        <a class="text-slate-600 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors"
+                            href="#">Collections</a>
+                        <a class="text-slate-600 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors"
+                            href="#">New Arrivals</a>
+                        <a class="text-slate-600 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors"
+                            href="#">High Jewellery</a>
+                        <a class="text-slate-600 dark:text-slate-300 text-sm font-medium hover:text-primary transition-colors"
+                            href="#">About</a>
+                    </div>
+                </div>
+            </header>
+            <!-- Main Content: Login Section -->
+            <main class="flex-1 flex items-center justify-center px-4 py-12">
+                <div
+                    class="w-full max-w-[480px] bg-white dark:bg-slate-900 p-8 md:p-12 rounded-xl shadow-xl shadow-primary/5 border border-primary/5">
+                    <div class="flex flex-col gap-2 mb-10 text-center">
+                        <h2 class="text-slate-900 dark:text-white text-3xl font-serif font-bold tracking-tight">Welcome
+                            Back</h2>
+                        <p class="text-slate-500 dark:text-slate-400 text-base">Access your premium MUSE account</p>
+                    </div>
+                    <form class="space-y-6">
+                        <!-- Email Input -->
+                        <div class="flex flex-col gap-2">
+                            <label class="text-slate-700 dark:text-slate-200 text-sm font-medium px-1">Email
+                                Address</label>
+                            <input
+                                class="form-input flex w-full rounded-lg text-slate-900 dark:text-white border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary focus:ring-1 focus:ring-primary h-14 px-4 text-base transition-all outline-none"
+                                placeholder="name@example.com" type="email" />
+                        </div>
+                        <!-- Password Input -->
+                        <div class="flex flex-col gap-2">
+                            <div class="flex justify-between items-center px-1">
+                                <label class="text-slate-700 dark:text-slate-200 text-sm font-medium">Password</label>
+                                <a class="text-primary text-xs font-medium hover:underline" href="#">Forgot
+                                    Password?</a>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input
+                                    class="form-input flex w-full rounded-lg text-slate-900 dark:text-white border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary focus:ring-1 focus:ring-primary h-14 px-4 pr-12 text-base transition-all outline-none"
+                                    placeholder="Enter your password" type="password" />
+                                <button class="absolute right-4 text-slate-400 hover:text-primary" type="button">
+                                    <span class="material-symbols-outlined">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Login Button -->
+                        <button
+                            class="w-full bg-gradient-to-r from-primary to-[#d4a817] hover:brightness-105 text-white h-14 rounded-lg font-bold text-base tracking-wide shadow-lg shadow-primary/20 transition-all transform active:scale-[0.98]"
+                            type="submit">
+                            Sign In
+                        </button>
+                    </form>
+                    <!-- Divider -->
+                    <div class="relative my-10 text-center">
+                        <div aria-hidden="true" class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
+                        </div>
+                        <span
+                            class="relative bg-white dark:bg-slate-900 px-4 text-xs font-medium uppercase tracking-widest text-slate-400">Exclusive
+                            Access</span>
+                    </div>
+                    <!-- CTA -->
+                    <div class="text-center">
+                        <p class="text-slate-600 dark:text-slate-400 text-sm">
+                            New to MUSE?
+                            <a class="text-primary font-bold hover:underline ml-1" href="#">Create an Account</a>
+                        </p>
+                    </div>
+                </div>
+            </main>
+            <!-- Footer / Bottom visual element -->
+            <footer class="py-10 flex flex-col items-center gap-6">
+                <div class="flex gap-8">
+                    <div
+                        class="size-10 rounded-full border border-primary/20 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-xl">star</span>
+                    </div>
+                    <div
+                        class="size-10 rounded-full border border-primary/20 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-xl">verified</span>
+                    </div>
+                    <div
+                        class="size-10 rounded-full border border-primary/20 flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-xl">workspace_premium</span>
+                    </div>
+                </div>
+                <p class="text-slate-400 text-[10px] uppercase tracking-[0.2em]">© 2024 MUSE Haute Joaillerie</p>
+            </footer>
+        </div>
+    </div>
+    <!-- Background Decoration -->
+    <div class="fixed top-0 right-0 -z-10 w-1/3 h-screen opacity-5 pointer-events-none">
+        <div class="w-full h-full bg-no-repeat bg-right-top bg-contain"
+            data-alt="Elegant abstract pattern of luxury jewellery sketches"
+            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDcu0PunmeBnFN7lBJRMvM2zeNq0ninqRhCXVkS62gHtpChcHBcVN69Xv0fOW2Td-bycW13AecgNp4E3YiM7L4yw4v2YXRikMqNjjs8DutDpz7x6j8cTDpT0Eg9knS1Tr3eMVlrtDpzSIEDc8NBgi_Dn8FXOZQSGnPmF820nnqdVSn1mDYkGNkxnwJqfdLBgZVaGxRD3jH53FBFEwLfaomNO7BYHCaf_wxl7m6MS5pgXj5qw83ETceaEXt57XgXC3bzaejMHLpXpcc");'>
+        </div>
+    </div>
+    <div class="fixed bottom-0 left-0 -z-10 w-1/4 h-1/2 opacity-10 pointer-events-none">
+        <div class="w-full h-full bg-no-repeat bg-left-bottom bg-contain"
+            data-alt="Subtle golden geometric diamond pattern background"
+            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuATWlRBCjiWvN9ZvpCns0TD8Zus8im4QCGOjHmSDIKyfDyCnFYQ-Za3h_EHzdtTw23R4U1HKBb7oHZtUHmRaUcU7cZXl3Wh6v0uWZHQ12ApCs-dE3JeDIUuLXK0v1hG40n9wpt5EEWf-e3PlAmEqheBgXMQkhTsOLxoF1Auoa_WZ148Jcc1dHMr5Pyy4Qvsc7QgVa42xOKqxqKcz03MvRkReq8ko0evcHD5GvuT7AWslfj7xnZqSkQ4DXhlLt11iHtv9bnWcKk6Q2s");'>
+        </div>
+    </div>
+</body>
+
+</html>

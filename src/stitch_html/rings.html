@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d4af35",
+                        "background-light": "#f8f7f6",
+                        "background-dark": "#201d12",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+    <!-- Sticky Header -->
+    <header
+        class="sticky top-0 z-50 w-full border-b border-primary/10 bg-background-light/80 backdrop-blur-md dark:bg-background-dark/80 px-4 md:px-10 lg:px-20 py-4">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-12">
+                <a class="flex items-center gap-2 group" href="#">
+                    <span class="material-symbols-outlined text-primary text-3xl">diamond</span>
+                    <h1 class="text-2xl font-extrabold tracking-tighter text-slate-900 dark:text-slate-100">MUSE</h1>
+                </a>
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-sm font-semibold hover:text-primary transition-colors uppercase tracking-widest"
+                        href="#">Collections</a>
+                    <a class="text-sm font-semibold text-primary transition-colors uppercase tracking-widest border-b-2 border-primary"
+                        href="#">Rings</a>
+                    <a class="text-sm font-semibold hover:text-primary transition-colors uppercase tracking-widest"
+                        href="#">Necklaces</a>
+                    <a class="text-sm font-semibold hover:text-primary transition-colors uppercase tracking-widest"
+                        href="#">About</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-6">
+                <div
+                    class="hidden lg:flex items-center bg-primary/5 dark:bg-primary/10 rounded px-4 py-2 border border-primary/10">
+                    <span class="material-symbols-outlined text-primary text-xl">search</span>
+                    <input class="bg-transparent border-none focus:ring-0 text-sm w-48 placeholder:text-slate-400"
+                        placeholder="Search jewellery..." type="text" />
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="p-2 hover:bg-primary/10 rounded-full transition-colors relative">
+                        <span class="material-symbols-outlined">favorite</span>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full"></span>
+                    </button>
+                    <button class="p-2 hover:bg-primary/10 rounded-full transition-colors">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                    </button>
+                    <div class="w-8 h-8 rounded-full bg-primary/20 overflow-hidden border border-primary/30">
+                        <img class="w-full h-full object-cover" data-alt="User profile avatar portrait"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBORkkcnYd60OA_EAKnqdEK4FJcsN29MqqJga1yReWS6bNWmUqmRnZGQ4hy1WjwzCC-8VR8qG-ZhGc-GOn6to-vJLp7cgpPf8GQnXyhJssQkeHb8aRelwQ-c8Vfv03FTtO84fPXq-AnVHduNfRqihDDvOP9kQxUPOJvo2AoMYR-C5xRD1e7elaH5BQpqWAhtOrg4zreu8djqPbLGLmq9O31zhSn77nF1SixcISm9m4NH_FksFooOJU8K9tyAIDej13kF-MDoOIw5dA" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="max-w-[1440px] mx-auto px-4 md:px-10 lg:px-20 py-12">
+        <!-- Breadcrumbs & Title -->
+        <div class="mb-12">
+            <nav class="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-slate-400 mb-4">
+                <a class="hover:text-primary transition-colors" href="#">Home</a>
+                <span class="material-symbols-outlined text-xs">chevron_right</span>
+                <span class="text-primary">Fine Rings</span>
+            </nav>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h2 class="text-5xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">Rings</h2>
+                    <p class="mt-4 text-slate-500 dark:text-slate-400 max-w-xl text-lg font-light leading-relaxed">
+                        Curated collection of artisanal rings crafted from responsibly sourced precious metals and
+                        ethically mined gemstones.
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <label class="text-xs font-bold uppercase tracking-tighter text-slate-400 whitespace-nowrap">Sort
+                        By</label>
+                    <select
+                        class="bg-transparent border-b-2 border-primary/20 focus:border-primary text-sm font-semibold py-2 px-4 focus:ring-0 transition-all cursor-pointer">
+                        <option>New Arrivals</option>
+                        <option>Price: Low to High</option>
+                        <option>Price: High to Low</option>
+                        <option>Most Popular</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col lg:flex-row gap-12">
+            <!-- Sidebar Filters -->
+            <aside class="w-full lg:w-64 flex-shrink-0">
+                <div class="sticky top-28 space-y-10">
+                    <div>
+                        <h3
+                            class="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
+                            Metal Type
+                            <span class="material-symbols-outlined text-sm text-primary">keyboard_arrow_up</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-3 group cursor-pointer">
+                                <input class="w-4 h-4 rounded-sm border-primary/30 text-primary focus:ring-primary/20"
+                                    type="checkbox" />
+                                <span
+                                    class="text-sm font-medium text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors">14kt
+                                    Yellow Gold</span>
+                            </label>
+                            <label class="flex items-center gap-3 group cursor-pointer">
+                                <input checked=""
+                                    class="w-4 h-4 rounded-sm border-primary/30 text-primary focus:ring-primary/20"
+                                    type="checkbox" />
+                                <span
+                                    class="text-sm font-medium text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors">18kt
+                                    Rose Gold</span>
+                            </label>
+                            <label class="flex items-center gap-3 group cursor-pointer">
+                                <input class="w-4 h-4 rounded-sm border-primary/30 text-primary focus:ring-primary/20"
+                                    type="checkbox" />
+                                <span
+                                    class="text-sm font-medium text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors">Platinum</span>
+                            </label>
+                            <label class="flex items-center gap-3 group cursor-pointer">
+                                <input class="w-4 h-4 rounded-sm border-primary/30 text-primary focus:ring-primary/20"
+                                    type="checkbox" />
+                                <span
+                                    class="text-sm font-medium text-slate-600 dark:text-slate-300 group-hover:text-primary transition-colors">Sterling
+                                    Silver</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="border-t border-primary/10 pt-8">
+                        <h3
+                            class="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
+                            Price Range
+                            <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">$</span>
+                                <input
+                                    class="w-full bg-primary/5 border-none text-xs p-2 rounded focus:ring-1 focus:ring-primary"
+                                    placeholder="Min" type="number" />
+                                <span class="text-slate-400">—</span>
+                                <span class="text-xs text-slate-400">$</span>
+                                <input
+                                    class="w-full bg-primary/5 border-none text-xs p-2 rounded focus:ring-1 focus:ring-primary"
+                                    placeholder="Max" type="number" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-primary/10 pt-8">
+                        <h3
+                            class="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
+                            Gender
+                            <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button
+                                class="px-4 py-1.5 text-xs font-bold border border-primary/20 rounded-full hover:bg-primary hover:text-background-dark transition-all">Women</button>
+                            <button
+                                class="px-4 py-1.5 text-xs font-bold bg-primary text-background-dark rounded-full">Men</button>
+                            <button
+                                class="px-4 py-1.5 text-xs font-bold border border-primary/20 rounded-full hover:bg-primary hover:text-background-dark transition-all">Unisex</button>
+                        </div>
+                    </div>
+                    <div class="border-t border-primary/10 pt-8">
+                        <h3
+                            class="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
+                            Weight (carat)
+                            <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button
+                                class="p-2 text-[10px] font-bold border border-primary/10 rounded uppercase tracking-tighter hover:border-primary">Under
+                                0.5ct</button>
+                            <button
+                                class="p-2 text-[10px] font-bold border border-primary/10 rounded uppercase tracking-tighter hover:border-primary">0.5
+                                - 1.0ct</button>
+                            <button
+                                class="p-2 text-[10px] font-bold border border-primary/10 rounded uppercase tracking-tighter hover:border-primary">1.0
+                                - 2.0ct</button>
+                            <button
+                                class="p-2 text-[10px] font-bold border border-primary/10 rounded uppercase tracking-tighter hover:border-primary">Above
+                                2.0ct</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <!-- Product Grid -->
+            <div class="flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-12">
+                    <!-- Product Card 1 -->
+                    <div class="group flex flex-col">
+                        <div class="relative aspect-[4/5] overflow-hidden bg-primary/5 rounded-lg mb-6">
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                data-alt="Minimalist gold solitaire diamond ring"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6bWea0Zgb2HYoemvzCZnzynhO4NzSlRI1BFzeAFoApqsToDOB50WvNJpVeAccfqYLHzHyRe6Pb-_I3wwJ7BpYqOxQvoHSIKTkBsF9mhX8_ZkQk2zT3svVOJxW1qX1YDY4u0P1ww22OV0CxEWs0WokTtzyD3CuGyuMhIgKxKiagrFglwmRYCUxuvyQY2sd5_yLhxPViliBOVd_PRvflQ-SziPmwnUwaQl34EAB_hUcd84DwRTu81rv1p3hA634aSjztMmWjqjHmFk" />
+                            <button
+                                class="absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary">
+                                <span class="material-symbols-outlined">favorite</span>
+                            </button>
+                            <div class="absolute bottom-4 left-4">
+                                <span
+                                    class="bg-primary text-[10px] font-black uppercase tracking-widest text-background-dark px-2 py-1 rounded-sm">New
+                                    Collection</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[10px] uppercase tracking-widest font-bold text-primary">Solitaire Series</p>
+                            <h3
+                                class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                Celestial Arch Ring</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-slate-100">$2,450</span>
+                                <span class="text-xs text-slate-400 font-medium">18kt Yellow Gold</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Product Card 2 -->
+                    <div class="group flex flex-col">
+                        <div class="relative aspect-[4/5] overflow-hidden bg-primary/5 rounded-lg mb-6">
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                data-alt="Elegant diamond pavé eternity band"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDySQg41uC0wmqlWQaiRnwu1qC19g0hfp9-93-9T_x1wDRMuw4EFgKGUa8XGyWTmz7YsV6yvdwAcWmvs0NPrnqKkyBWYumtT1_lFHnUgWrc9z90Zhzy-8oSvsCJweCCj3mUmqqTV_mlRAK2HvJyN13eAdIED4nfUlmyeIk_ZYgkJYHkrbHibLUYTTiB3y3qyS9yD1aVie8hUIeGUxC5a3rMe2bW8F3DdYiyMj8rBNaxbrWq056HpcbCTlol8_3xHUzBq_Y7jNSTbSo" />
+                            <button
+                                class="absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary">
+                                <span class="material-symbols-outlined">favorite</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[10px] uppercase tracking-widest font-bold text-primary">Eternity Band</p>
+                            <h3
+                                class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                Stellar Pavé Band</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-slate-100">$1,890</span>
+                                <span class="text-xs text-slate-400 font-medium">14kt Rose Gold</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Product Card 3 -->
+                    <div class="group flex flex-col">
+                        <div class="relative aspect-[4/5] overflow-hidden bg-primary/5 rounded-lg mb-6">
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                data-alt="Modern geometric architectural ring design"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaMkGTPdij4188VIXr2i2838G3AnjVWV2oL-GJy2BV5Cs8KGZdHgdCxQaDXUXrHlK-DjIxq_3vUMyfDREOxulil3pqm-SrjATTKkB2L5BnT3XJlMksp9GTrUAyJm7JvfhNIiFMupsQn5rcWVpkQVcvOyQPZuf0tRLnXaWj3bAvFp17O4u78xcRJ5UJnsavAcbCl2OKOOkjR7xbGXumbshom3Pvo3752AYqoGhOFTMLUPGPN6smvNJXmcjW9pgGOkwDmuzet-ZdWFI" />
+                            <button
+                                class="absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary">
+                                <span class="material-symbols-outlined fill-icon text-primary">favorite</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[10px] uppercase tracking-widest font-bold text-primary">Sculptural</p>
+                            <h3
+                                class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                Aura Geometric Ring</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-slate-100">$3,200</span>
+                                <span class="text-xs text-slate-400 font-medium">Platinum</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Product Card 4 -->
+                    <div class="group flex flex-col">
+                        <div class="relative aspect-[4/5] overflow-hidden bg-primary/5 rounded-lg mb-6">
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                data-alt="Vintage inspired emerald cut emerald ring"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbUh0Xgz_wasKHvdHSNiAuFDxKKyX1YgYfamF0H7csbCv-dVvacHjFD8oybj2t8zm1sWmcrJxLXG59zi--mFCAHtsTCDXVh57osRCxVNWDb3XbS0TFsajTJW8FQV3QlZm5qoQ9WklPYC5kdeL9bnLe8_UXqjC1oEaspsz39DNtoIildIXdeN9U35dF5I2TL3Px_mRNP8vUwPKKwwK1gRxWSSeA57QuX1utg_BGDhR2-qofL_mYpn-gK67oyjMdcBkTiZjhNyocfOc" />
+                            <button
+                                class="absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary">
+                                <span class="material-symbols-outlined">favorite</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[10px] uppercase tracking-widest font-bold text-primary">Vintage Heirloom</p>
+                            <h3
+                                class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                Emerald Zenith Ring</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-slate-100">$5,600</span>
+                                <span class="text-xs text-slate-400 font-medium">18kt Yellow Gold</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Product Card 5 -->
+                    <div class="group flex flex-col">
+                        <div class="relative aspect-[4/5] overflow-hidden bg-primary/5 rounded-lg mb-6">
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                data-alt="Bold chunky gold signet ring"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5UhZGUtJ6MwLqhT6TLzzsBZWsVIkBJpiru27Qcz2PZ-pUYzuiPaff3SjNmtH3Z4492nxTzZpqjGUjkSOwabB4TMFyR5XurrsKRtvav3B3wylJXoR0VCaJdPb5G-6UuwuKZv9tzYdBRELuiYsjcxqd1sC61LgRlqpm2Tg9HQgpLnes2pUq6uIV5vmuiBp3Gtq54iSVli6NvnL-YFAzcfz9ozWtORFrkOlqytDvhi6Cf9r9BxLguGEajH8LyTbDrl1KY5jhkZIHzLU" />
+                            <button
+                                class="absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary">
+                                <span class="material-symbols-outlined">favorite</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[10px] uppercase tracking-widest font-bold text-primary">Identity Collection
+                            </p>
+                            <h3
+                                class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                Oracle Signet Ring</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-slate-100">$1,150</span>
+                                <span class="text-xs text-slate-400 font-medium">14kt Yellow Gold</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Product Card 6 -->
+                    <div class="group flex flex-col">
+                        <div class="relative aspect-[4/5] overflow-hidden bg-primary/5 rounded-lg mb-6">
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                data-alt="Minimalist thin stacking gold bands"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB655ws_7-IG2rQyqLAlcGFK_91l6KRDiHWYQZVLQ7P-2ChVAiDBrWesegBfGvg9tBcpOdgdmsKOzuOnU9_00VmEI_WY5UU3FEKBtNJadiQ_37j55TtHKWiGcuW6XOe7BAwsdEkLbYGPrTEbril61aeKhrv3kKsWcYMvpGpCqeVihdx9Cb2Xvx7pAp4TtahBFHvnmoA4YGiFa2cp17dWsHZq-x5jmrVFID7q5E6VJJUeypOFFtYkZOcuJ1rnwDq7ElDEcr_7boeDv0" />
+                            <button
+                                class="absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:text-primary">
+                                <span class="material-symbols-outlined">favorite</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <p class="text-[10px] uppercase tracking-widest font-bold text-primary">Essentials</p>
+                            <h3
+                                class="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                Lumina Stacking Set</h3>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-xl font-extrabold text-slate-900 dark:text-slate-100">$950</span>
+                                <span class="text-xs text-slate-400 font-medium">18kt Rose Gold</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pagination -->
+                <div class="mt-20 flex justify-center items-center gap-4">
+                    <button
+                        class="w-10 h-10 flex items-center justify-center border border-primary/20 rounded-full hover:bg-primary transition-all">
+                        <span class="material-symbols-outlined text-sm">chevron_left</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button
+                            class="w-10 h-10 flex items-center justify-center bg-primary text-background-dark font-bold text-xs rounded-full">1</button>
+                        <button
+                            class="w-10 h-10 flex items-center justify-center text-xs font-bold hover:text-primary">2</button>
+                        <button
+                            class="w-10 h-10 flex items-center justify-center text-xs font-bold hover:text-primary">3</button>
+                        <span class="px-2">...</span>
+                        <button
+                            class="w-10 h-10 flex items-center justify-center text-xs font-bold hover:text-primary">12</button>
+                    </div>
+                    <button
+                        class="w-10 h-10 flex items-center justify-center border border-primary/20 rounded-full hover:bg-primary transition-all">
+                        <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Footer -->
+    <footer class="bg-background-dark text-slate-400 border-t border-primary/10 py-20 px-4 md:px-10 lg:px-20 mt-20">
+        <div class="max-w-[1440px] mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+                <div class="flex flex-col gap-6">
+                    <div class="flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-3xl">diamond</span>
+                        <h2 class="text-2xl font-black tracking-tighter text-white">MUSE</h2>
+                    </div>
+                    <p class="text-sm font-light leading-relaxed">
+                        Redefining modern luxury through ethical practices and timeless design. Our pieces are meant to
+                        be lived in, loved, and passed down.
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <a class="p-2 bg-primary/10 rounded-full hover:bg-primary hover:text-background-dark transition-all"
+                            href="#">
+                            <span class="material-symbols-outlined text-lg">public</span>
+                        </a>
+                        <a class="p-2 bg-primary/10 rounded-full hover:bg-primary hover:text-background-dark transition-all"
+                            href="#">
+                            <span class="material-symbols-outlined text-lg">share</span>
+                        </a>
+                        <a class="p-2 bg-primary/10 rounded-full hover:bg-primary hover:text-background-dark transition-all"
+                            href="#">
+                            <span class="material-symbols-outlined text-lg">camera</span>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white text-xs font-black uppercase tracking-[0.2em] mb-8">Shop</h4>
+                    <ul class="flex flex-col gap-4 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">All Jewellery</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Engagement</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Mens Collection</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Gift Sets</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-xs font-black uppercase tracking-[0.2em] mb-8">Service</h4>
+                    <ul class="flex flex-col gap-4 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Book an Appointment</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Sizing Guide</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Shipping &amp; Returns</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Care Instructions</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white text-xs font-black uppercase tracking-[0.2em] mb-8">Newsletter</h4>
+                    <p class="text-sm font-light mb-6">Join our muse list for exclusive launches.</p>
+                    <div class="flex border-b border-primary/30 pb-2">
+                        <input
+                            class="bg-transparent border-none focus:ring-0 text-sm w-full p-0 placeholder:text-slate-600"
+                            placeholder="Email Address" type="email" />
+                        <button class="text-primary hover:text-white transition-colors">
+                            <span class="material-symbols-outlined">east</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row items-center justify-between border-t border-primary/5 pt-10 gap-6">
+                <p class="text-xs font-medium uppercase tracking-widest">© 2024 MUSE JEWELLERY. All Rights Reserved.</p>
+                <div class="flex gap-8 text-[10px] font-black uppercase tracking-widest">
+                    <a class="hover:text-white transition-colors" href="#">Privacy Policy</a>
+                    <a class="hover:text-white transition-colors" href="#">Terms of Service</a>
+                    <a class="hover:text-white transition-colors" href="#">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

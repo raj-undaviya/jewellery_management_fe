@@ -1,0 +1,689 @@
+<!-- <!DOCTYPE html>
+
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>MUSE | Empowering Jewellery</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d4af35",
+                        "background-light": "#f8f7f6",
+                        "background-dark": "#201d12",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <header
+        class="sticky top-0 z-50 w-full border-b border-primary/10 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-3xl">flare</span>
+                <h1 class="text-2xl font-extrabold tracking-tighter text-slate-900 dark:text-slate-100">MUSE</h1>
+            </div>
+            <nav class="hidden lg:flex items-center gap-8">
+                <a class="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                    href="#">Rings</a>
+                <a class="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                    href="#">Necklaces</a>
+                <a class="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                    href="#">Earrings</a>
+                <a class="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                    href="#">Bangles</a>
+                <a class="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                    href="#">Wedding</a>
+                <a class="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                    href="#">Daily Wear</a>
+            </nav>
+            <div class="flex items-center gap-5">
+                <div
+                    class="hidden md:flex items-center bg-primary/5 dark:bg-primary/10 px-3 py-1.5 rounded border border-primary/10">
+                    <span class="material-symbols-outlined text-primary text-xl">search</span>
+                    <input
+                        class="bg-transparent border-none focus:ring-0 text-sm w-32 xl:w-48 placeholder:text-slate-400"
+                        placeholder="Search collections..." type="text" />
+                </div>
+                <button class="hover:text-primary transition-colors relative">
+                    <span class="material-symbols-outlined">favorite</span>
+                </button>
+                <button class="hover:text-primary transition-colors relative">
+                    <span class="material-symbols-outlined">shopping_bag</span>
+                    <span
+                        class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-background-dark font-bold">2</span>
+                </button>
+                <button class="hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">person</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="relative h-[85vh] w-full overflow-hidden">
+            <div class="absolute inset-0 bg-cover bg-center" data-alt="Elegant celestial diamond necklace on a model"
+                style="background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuBdQ3w5EweBgniFS2OZtE4guxs3A8brsBIOLrasqAT7pHG3-tQlpzfaOzekZDDN6GCoUBm1trL-div5grhqzYzvA4SZtQpcE7h0XFtNBJBxaCqYV7UIont5bvSVbvqm3bgiNAwqy1n2S9SYBn0e0mLa-VY90IKkCtGW2c8SH2obqY61uQqK7u3SG53i6mV5wEQQrJ0aZGzVj1BXyumTAEPiRaDZKqZ205BO09wt1T2lAPN0oQuP-Ykxl1MMy2N9LbBXuBKvZjm1gNY');">
+            </div>
+            <div
+                class="relative h-full mx-auto max-w-7xl px-6 flex flex-col items-center justify-center text-center text-white">
+                <span class="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-primary">New Season</span>
+                <h2 class="mb-6 text-5xl md:text-7xl font-light tracking-tight">Celestial Collection</h2>
+                <p class="mb-10 max-w-xl text-lg font-light leading-relaxed text-slate-200">
+                    Empowering jewellery inspired by the cosmos. Each piece is a constellation of craftsmanship and
+                    timeless elegance.
+                </p>
+                <button
+                    class="group relative flex items-center justify-center gap-2 overflow-hidden rounded bg-primary px-10 py-4 text-sm font-bold uppercase tracking-widest text-background-dark transition-all hover:scale-105 active:scale-95">
+                    Shop the Collection
+                </button>
+            </div>
+        </section>
+        <section class="mx-auto max-w-7xl px-6 py-20">
+            <div class="mb-12 flex items-end justify-between">
+                <div>
+                    <h2 class="text-3xl font-light tracking-tight">Shop by Category</h2>
+                    <div class="mt-2 h-1 w-12 bg-primary"></div>
+                </div>
+                <a class="text-sm font-semibold uppercase tracking-widest text-primary hover:underline" href="#">View
+                    All</a>
+            </div>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <a class="group relative aspect-[4/5] overflow-hidden rounded-xl" href="#">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Close up of luxury diamond rings"
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAQ4qSQNgBVAEvUNSq64wlfhlRu-eTYclYLNlXRB8qq-cXRV_zp_AFEsqphz7qUg6fHblPrC0y093vuG02vzQK7mDn0M38WIPYpzSIcXvul3FQjSMT3jc1gWyHeI9doJiqzObuAy15EsF5B7vAynFw0Xybl661vl9C6HcUssvIKkz9N0ONuVT2GWyTYUB1oISLB1i1343gyqEes-xh-Ip9jhcJWdx1eknmK7OxvJh5_dJRzEcyZs4fjlNe3vE95fzuij34X72A2Vos');">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <h3 class="text-xl font-medium text-white">Rings</h3>
+                    </div>
+                </a>
+                <a class="group relative aspect-[4/5] overflow-hidden rounded-xl" href="#">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Elegant gold necklaces on display"
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA_56oD9nGxXUle0SkgrzqtvwefCWqaonCNHofJjdbJa8XdgIqeuIx5C8wcdgYY2YgiMZpETGUjlrdrBlFeEBJ8UV03Zk7ZTgNfDj7V5axs_9bFR2LeQWgXsnsAWFnzCqHnLfEiYNUg0gCqWz9G4BrRaHj8FcDthlzmjVXjDdndsP77wuV6dZCoeR3jxrtf6ejXQz4652dtCdAUuWHXn2cyFz_dKtqP7m8zIAerRRpeGZ2KqR261hPEMtG5v1VBE_kfBGFC_aCRhaM');">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <h3 class="text-xl font-medium text-white">Necklaces</h3>
+                    </div>
+                </a>
+                <a class="group relative aspect-[4/5] overflow-hidden rounded-xl" href="#">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Sparkling diamond stud earrings"
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCDlLy_vv_7ATJ4CKwmMi4hDRYLFUJYnhzlFYAmYcuCn9Y1UI9n6rPFBTYayAezJyQsbxSF8FlSUdo4-UODI2Jw6GNYQKF9OCt17awkUFqk4D9NY2m6H1WgoChlCJ2psLknyEeXwxo94aP7ZQDGLaSuzqgd8DC5rFNkKFjI8-mhFh743nSwv8a8qVdJZQ3A8891kaBLpI1n4p1cDVoHOUrHlfc4_GbV0SaaTFPHA2X9jgbC5Hsc6i9tSQOay7rD_n7Q5EImYy0LfqA');">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <h3 class="text-xl font-medium text-white">Earrings</h3>
+                    </div>
+                </a>
+                <a class="group relative aspect-[4/5] overflow-hidden rounded-xl" href="#">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Polished gold bangles stacked"
+                        style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAGCdGNqUuZNCzK09R5S9d0NR3kTzan7SjoCkZpYyWIj5NsCMYhnK99_3VG7COtyG3WYjWqLoauULSPh4CMe0cqJJdeStP-FZzDwuIpDpztvlLonBkzEBHkPOZXH_DEIs_nLT3ocsVOkmGNpVymeWR3AsxamLZoGzCb4nTufp7wedomzc_R36KlRCqfai0pPjVUOt35qLK_JowV3j4_fCHsLpLZNcQL7xa_UEq0LDPS0TfskxXf9UrPMqlIROdlShPQW2BL6b7UdNA');">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-6 left-6">
+                        <h3 class="text-xl font-medium text-white">Bangles</h3>
+                    </div>
+                </a>
+            </div>
+        </section>
+        <section class="bg-primary/5 dark:bg-primary/5 py-24">
+            <div class="mx-auto max-w-7xl px-6">
+                <div class="mb-16 text-center">
+                    <h2 class="text-4xl font-light tracking-tight">Featured Pieces</h2>
+                    <p class="mt-4 text-slate-500 dark:text-slate-400">Exquisite hand-crafted jewellery for your most
+                        precious moments.</p>
+                </div>
+                <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative mb-4 aspect-square overflow-hidden rounded-xl bg-background-light dark:bg-background-dark border border-primary/5">
+                            <div class="absolute inset-0 bg-cover bg-center transition-opacity duration-500 group-hover:opacity-0"
+                                data-alt="Stunning diamond engagement ring"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC6qnF1XJh5TVRil59yCQPCAnUKio_VdRs_OWNlgE73U-r4VgknJXQVONJHo08ZlyTkOpNLxFMCksGjOQmIUX2Jd4AvXZ5Onr-dCgESl0lPQHcHZF1kyGVk0Z4vKIlcww7N-67m0fdnGUY7MexRN2s3X5WLEKOcJpViKf4sw8uHzZHX8m5fLnpHJSXixbG5LLg_IYkwcHv8DR1nftEQ4zx-8lGcdP2HwVaDbOTbQoKLaQcwov06j98GAj8fWti-RVwn1VPYV_j2i9o');">
+                            </div>
+                            <div class="absolute inset-0 bg-cover bg-center opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                                data-alt="Alternate view of diamond ring"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAe3UE2vJm3YWYhLZ3ZczfQFqZVjIxXJxZmkLpHIZYw3cZ8Bh_R-HpjxwxvcxxP7_iR6pSsOL8Q7Da9LOIt6MEL1FscbtkVT8g9U3TVK9OIgOzPtibxcIxAvpcoEWT2AswEbY8xKs9oXWGvOo4n7motTj6_C_Iswm2yBoe9Uznr_hcJnZoc_BiFZ3kUzNz81Jllp7BEcdqRMXi9hltHQApVrbZzWOGfg2CyafJjPGSVNLivgS1PqXZTlcNblHrmFv95Bhg3u3qFfUU');">
+                            </div>
+                            <button
+                                class="absolute bottom-4 left-4 right-4 translate-y-12 rounded bg-background-dark/90 py-3 text-xs font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-y-0">
+                                Add to Cart
+                            </button>
+                            <span
+                                class="absolute right-4 top-4 material-symbols-outlined text-slate-300 hover:text-primary transition-colors">favorite</span>
+                        </div>
+                        <h3 class="text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-200">Astraea
+                            Diamond Ring</h3>
+                        <p class="mt-1 text-lg font-light text-primary">$4,200</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative mb-4 aspect-square overflow-hidden rounded-xl bg-background-light dark:bg-background-dark border border-primary/5">
+                            <div class="absolute inset-0 bg-cover bg-center" data-alt="Elegant gold pendant necklace"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDiLVKpC9hwHt6O4a7ymI2LZZJ5q5Gzx-3O6p05MUVtEkOyZ-O59YdACiqVT_q_uhrx1-lvxpLKgUd8zA2Qnq5TEI77G-y1Rzn6VJ7f1KTwA-NrP5wTdn86ZoMgUMYBanpcpmiXfX3ZknYOVlI9dCrkgQMGxzywMw3PwWEffck_JD_omlJr2l-ekuWaTXnzgJ-TrzRFgWqrPsF4BNqtJhMgDtD7WdY6yzunlV6NEmKPuSnPKZskkTL8GsFrOnSOfd-7MOntalVV_uA');">
+                            </div>
+                            <button
+                                class="absolute bottom-4 left-4 right-4 translate-y-12 rounded bg-background-dark/90 py-3 text-xs font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-y-0">
+                                Add to Cart
+                            </button>
+                            <span
+                                class="absolute right-4 top-4 material-symbols-outlined text-slate-300 hover:text-primary transition-colors">favorite</span>
+                        </div>
+                        <h3 class="text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-200">Luna Crescent
+                            Pendant</h3>
+                        <p class="mt-1 text-lg font-light text-primary">$2,850</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative mb-4 aspect-square overflow-hidden rounded-xl bg-background-light dark:bg-background-dark border border-primary/5">
+                            <div class="absolute inset-0 bg-cover bg-center" data-alt="Sophisticated emerald earrings"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDJEDtCzdHQTvSiwNCWNmfAejv5j_rmd7-Uij3vUuKRmhd6CLUhs_mnospYFH9QVMbf43XCXp4bCxUvPZfmXMv_9ydUkcxmUAwCQ1aHsT6D4Qpyp75dAJlNKGthFrLfFyoJiprkfS_Z9h_SbBr2pK5dzXMB7kA3Uoz6epoEhcLvRKyJe0WG1jqvQrADvDtLYjB1gE6pB0KmDI5bmkvCNnAPlMtOafjQQI5SwQRW_M-PHwcRW6QiUG0Hqv2GS7RbYt3a5u_p1cXPuRE');">
+                            </div>
+                            <button
+                                class="absolute bottom-4 left-4 right-4 translate-y-12 rounded bg-background-dark/90 py-3 text-xs font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-y-0">
+                                Add to Cart
+                            </button>
+                            <span
+                                class="absolute right-4 top-4 material-symbols-outlined text-slate-300 hover:text-primary transition-colors">favorite</span>
+                        </div>
+                        <h3 class="text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-200">Aurora
+                            Emerald Drops</h3>
+                        <p class="mt-1 text-lg font-light text-primary">$3,400</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative mb-4 aspect-square overflow-hidden rounded-xl bg-background-light dark:bg-background-dark border border-primary/5">
+                            <div class="absolute inset-0 bg-cover bg-center" data-alt="Minimalist gold cuff bracelet"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuATOGbOzYIJ1k5cxoTw0-fstoUNAJdD2CZ9Ophs1-T8iVerCKM40_huuE5z3ad5b39k_EwLtxSySkUK6PDfhssXHDlLjXZ9st40FsT7iTBhtkf_9fFQYD_IiSSDDNtzIzT0Q8rlD31_Okmg_JtXajB95_qvgdT5YicvpHqgGyJm_uEMSRg3I2pL0LtXoMKoWtIGv9vTBMp5K_jmE-ASHpyxJDeNQPnw49cgqUd5xxDFwqWwBaZhve_sJ-Asdub_7_hFHkgtySxVrJM');">
+                            </div>
+                            <button
+                                class="absolute bottom-4 left-4 right-4 translate-y-12 rounded bg-background-dark/90 py-3 text-xs font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-y-0">
+                                Add to Cart
+                            </button>
+                            <span
+                                class="absolute right-4 top-4 material-symbols-outlined text-slate-300 hover:text-primary transition-colors">favorite</span>
+                        </div>
+                        <h3 class="text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-200">Solstice Gold
+                            Cuff</h3>
+                        <p class="mt-1 text-lg font-light text-primary">$1,250</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative mb-4 aspect-square overflow-hidden rounded-xl bg-background-light dark:bg-background-dark border border-primary/5">
+                            <div class="absolute inset-0 bg-cover bg-center" data-alt="Vintage style ruby necklace"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCnVXRl3xzeaxQqzD1c4pNGOpJGZN0J_4T3xWiTArvjJb0mhF0MoCFNhhpfOkfI6aU-4tehRGTQSGuU4DU7hXw8wKZ_-GGjojjR6-tW-HLkRAyTS4olYvo2z5SKpSs9AC6dtXfTiSI3LZiBwvpa5vxrjI7wP0wIYXkqsMk6CQRx673Zij8ReOikUMfNVsx-buxWnbqZCo6td3oywfS4t4PMiFEtY_HuuFqjUQcAsG1tihTKFP368usTOgPBabkhrqyh4tMqsz4hM2M');">
+                            </div>
+                            <button
+                                class="absolute bottom-4 left-4 right-4 translate-y-12 rounded bg-background-dark/90 py-3 text-xs font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-y-0">
+                                Add to Cart
+                            </button>
+                            <span
+                                class="absolute right-4 top-4 material-symbols-outlined text-slate-300 hover:text-primary transition-colors">favorite</span>
+                        </div>
+                        <h3 class="text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-200">Nebula Ruby
+                            Medallion</h3>
+                        <p class="mt-1 text-lg font-light text-primary">$5,100</p>
+                    </div>
+                    <div class="group cursor-pointer">
+                        <div
+                            class="relative mb-4 aspect-square overflow-hidden rounded-xl bg-background-light dark:bg-background-dark border border-primary/5">
+                            <div class="absolute inset-0 bg-cover bg-center"
+                                data-alt="Luxury platinum band with sapphire"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDiytWi33n2UT-TEX0PDGyz9mTHzcPHo8qbhgZZINuDd2hoZsHCvKG6wAMofqezqxcaVBcQwXh-FyMiSNNHHpjZnWaD3kzA9Blb_2TALjhWHybvHmWcWjYiCz8XCrcpyucrx58bydGLAqztfpdQeqnzj0h017AACSkyPl7gr7PUEBNjYfIWfBY1je-OgDjHFxa80ON__PE9zjkvkYZG7jDloHiQFOeJVYrdxIUBjG_VSQQb8KOFXJ8R6WPnIcmUPCoUtDQKyO3TnXA');">
+                            </div>
+                            <button
+                                class="absolute bottom-4 left-4 right-4 translate-y-12 rounded bg-background-dark/90 py-3 text-xs font-bold uppercase tracking-widest text-white transition-transform group-hover:translate-y-0">
+                                Add to Cart
+                            </button>
+                            <span
+                                class="absolute right-4 top-4 material-symbols-outlined text-slate-300 hover:text-primary transition-colors">favorite</span>
+                        </div>
+                        <h3 class="text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-200">Orion
+                            Sapphire Band</h3>
+                        <p class="mt-1 text-lg font-light text-primary">$1,950</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mx-auto max-w-7xl px-6 py-24 border-t border-primary/10">
+            <div class="grid grid-cols-1 gap-12 text-center md:grid-cols-3">
+                <div class="flex flex-col items-center">
+                    <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                        <span class="material-symbols-outlined text-primary text-4xl">verified_user</span>
+                    </div>
+                    <h3 class="mb-2 text-lg font-semibold uppercase tracking-widest">Certified Jewellery</h3>
+                    <p class="max-w-xs text-sm text-slate-500 dark:text-slate-400">Every piece comes with a certificate
+                        of authenticity and diamond grading.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                        <span class="material-symbols-outlined text-primary text-4xl">published_with_changes</span>
+                    </div>
+                    <h3 class="mb-2 text-lg font-semibold uppercase tracking-widest">Lifetime Exchange</h3>
+                    <p class="max-w-xs text-sm text-slate-500 dark:text-slate-400">Upgrade your elegance anytime with
+                        our flexible lifetime exchange policy.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                        <span class="material-symbols-outlined text-primary text-4xl">local_shipping</span>
+                    </div>
+                    <h3 class="mb-2 text-lg font-semibold uppercase tracking-widest">Easy Returns</h3>
+                    <p class="max-w-xs text-sm text-slate-500 dark:text-slate-400">Shop with confidence with our 30-day
+                        no-questions-asked return policy.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="bg-background-dark text-slate-300 py-20 px-6">
+        <div class="mx-auto max-w-7xl">
+            <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
+                <div class="flex flex-col gap-6">
+                    <div class="flex items-center gap-2 text-white">
+                        <span class="material-symbols-outlined text-primary text-3xl">flare</span>
+                        <h2 class="text-2xl font-extrabold tracking-tighter">MUSE</h2>
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-400">
+                        Creating timeless pieces that empower and inspire. Experience the fusion of cosmic inspiration
+                        and artisanal mastery.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="h-10 w-10 flex items-center justify-center rounded bg-white/5 hover:bg-primary transition-colors"
+                            href="#">
+                            <span class="material-symbols-outlined text-xl">public</span>
+                        </a>
+                        <a class="h-10 w-10 flex items-center justify-center rounded bg-white/5 hover:bg-primary transition-colors"
+                            href="#">
+                            <span class="material-symbols-outlined text-xl">share</span>
+                        </a>
+                        <a class="h-10 w-10 flex items-center justify-center rounded bg-white/5 hover:bg-primary transition-colors"
+                            href="#">
+                            <span class="material-symbols-outlined text-xl">camera</span>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="mb-6 text-sm font-bold uppercase tracking-widest text-white">Collections</h4>
+                    <ul class="flex flex-col gap-4 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Bridal Couture</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Celestial Night</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Modern Minimalist</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Vintage Gold</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Gifting Guide</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="mb-6 text-sm font-bold uppercase tracking-widest text-white">Customer Support</h4>
+                    <ul class="flex flex-col gap-4 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Order Tracking</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Jewellery Care Guide</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Size Guide</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Repair Service</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Contact Concierge</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="mb-6 text-sm font-bold uppercase tracking-widest text-white">Newsletter</h4>
+                    <p class="mb-6 text-sm text-slate-400">Be the first to know about new collection launches and
+                        exclusive offers.</p>
+                    <div class="flex h-12 w-full overflow-hidden rounded bg-white/5 border border-white/10">
+                        <input class="flex-1 bg-transparent px-4 text-sm border-none focus:ring-0"
+                            placeholder="Your email" type="email" />
+                        <button
+                            class="bg-primary px-4 text-background-dark font-bold text-xs uppercase transition-opacity hover:opacity-90">Join</button>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="mt-20 border-t border-white/5 pt-10 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                <p>© 2024 MUSE JEWELLERY ARTISTRY. ALL RIGHTS RESERVED.</p>
+                <div class="flex gap-8">
+                    <a class="hover:text-primary" href="#">Privacy Policy</a>
+                    <a class="hover:text-primary" href="#">Terms of Service</a>
+                    <a class="hover:text-primary" href="#">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html> -->
+
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13", // Gold-leaning orange for accents
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#120d0b", // Deep obsidian
+                        "accent-gold": "#d4af37",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"],
+                        "serif": ["Playfair Display", "serif"],
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37 0%, #f1d592 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-overlay {
+            background: linear-gradient(to bottom, rgba(18, 13, 11, 0.2) 0%, rgba(18, 13, 11, 0.9) 100%);
+        }
+    </style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+    <!-- Top Navigation Bar -->
+    <header
+        class="sticky top-0 z-50 w-full border-b border-white/10 bg-background-dark/80 backdrop-blur-md px-6 lg:px-20 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-12">
+                <div class="flex items-center gap-3">
+                    <div class="text-primary">
+                        <span class="material-symbols-outlined text-3xl">diamond</span>
+                    </div>
+                    <h1 class="font-serif text-2xl font-bold tracking-widest uppercase text-white">Tanishq</h1>
+                </div>
+                <nav class="hidden md:flex items-center gap-8">
+                    <a class="text-xs font-semibold uppercase tracking-widest text-primary border-b border-primary pb-1"
+                        href="#">Collections</a>
+                    <a class="text-xs font-semibold uppercase tracking-widest text-slate-400 hover:text-white transition-colors"
+                        href="#">Bridal</a>
+                    <a class="text-xs font-semibold uppercase tracking-widest text-slate-400 hover:text-white transition-colors"
+                        href="#">Heritage</a>
+                    <a class="text-xs font-semibold uppercase tracking-widest text-slate-400 hover:text-white transition-colors"
+                        href="#">Stores</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="hidden sm:flex items-center bg-white/5 border border-white/10 rounded-full px-4 py-1.5">
+                    <span class="material-symbols-outlined text-slate-400 text-xl">search</span>
+                    <input class="bg-transparent border-none focus:ring-0 text-sm text-white placeholder-slate-500 w-40"
+                        placeholder="Search treasures..." type="text" />
+                </div>
+                <button class="text-slate-400 hover:text-white"><span
+                        class="material-symbols-outlined">favorite</span></button>
+                <button class="text-slate-400 hover:text-white"><span
+                        class="material-symbols-outlined">shopping_bag</span></button>
+                <button class="text-slate-400 hover:text-white"><span
+                        class="material-symbols-outlined">person</span></button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <!-- Hero Section -->
+        <section class="relative h-[80vh] w-full overflow-hidden bg-background-dark">
+            <div class="absolute inset-0 bg-cover bg-center opacity-70"
+                data-alt="Cinematic close-up of high-end diamond necklace on a dark bust"
+                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDhtqfex-C1Mk9Rkpv3iMh9o8_bpFw3A-eDlWZpZe6eNj8oDQwdU74pKh_fTMMjNEJIVc9DOwMPclcc2fpQTY5YwZzmbgY-bcQ-o9TOQcoToSdF9ZPlEuIdEJYQKwYtgf7datzbejSfNnitjelkCOTmp416hVk9p44WbiozuDuN4l9PEPZiLSfB_-FQsz2KDqAUehLqj6VyITBuoB1LJJCPgqJFf4ze6XdzvfW0JD_EjE02dMEMx7jbnYKON3pXgUUVCNuVzvcjl4Iz');">
+            </div>
+            <div class="hero-overlay absolute inset-0"></div>
+            <div class="relative h-full max-w-7xl mx-auto px-6 lg:px-20 flex flex-col justify-center items-start">
+                <span class="text-primary font-semibold tracking-[0.3em] uppercase text-xs mb-4">The Grand Opus</span>
+                <h2 class="font-serif text-5xl md:text-7xl text-white mb-6 max-w-2xl leading-tight">Masterpieces of
+                    Indian Craftsmanship</h2>
+                <p class="text-slate-300 text-lg max-w-xl mb-10 font-light leading-relaxed">Discover a world where every
+                    jewel tells a timeless story of heritage, love, and unmatched artistry.</p>
+                <div class="flex gap-4">
+                    <button
+                        class="bg-primary hover:bg-primary/90 text-white px-10 py-4 rounded-none text-xs font-bold uppercase tracking-widest transition-all">View
+                        All Collections</button>
+                    <button
+                        class="border border-white/20 hover:bg-white/5 text-white px-10 py-4 rounded-none text-xs font-bold uppercase tracking-widest transition-all">Book
+                        Appointment</button>
+                </div>
+            </div>
+        </section>
+        <!-- Collection Segments -->
+        <section class="py-24 px-6 lg:px-20 max-w-7xl mx-auto">
+            <div class="flex flex-col gap-32">
+                <!-- Rivaah -->
+                <div class="group relative grid md:grid-cols-2 gap-12 items-center">
+                    <div class="order-2 md:order-1 space-y-8">
+                        <div>
+                            <h3 class="font-serif text-4xl md:text-5xl text-white mb-4 italic">Rivaah</h3>
+                            <p class="text-primary font-medium tracking-widest uppercase text-xs mb-6">The Bridal Soul
+                            </p>
+                            <p class="text-slate-400 leading-relaxed max-w-md font-light">Handcrafted for the modern
+                                bride who cherishes her roots. Rivaah brings together the diverse wedding traditions of
+                                India with exquisite gold and diamond sets designed for your once-in-a-lifetime moments.
+                            </p>
+                        </div>
+                        <div class="flex flex-col gap-4 border-l border-primary/30 pl-6">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                                <span class="text-sm text-slate-300">Intricate Filigree Work</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-primary">temp_preferences_custom</span>
+                                <span class="text-sm text-slate-300">Customized Regional Designs</span>
+                            </div>
+                        </div>
+                        <a class="inline-flex items-center gap-2 group/link text-white text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors"
+                            href="#">
+                            Explore Rivaah <span
+                                class="material-symbols-outlined group-hover/link:translate-x-1 transition-transform">arrow_forward</span>
+                        </a>
+                    </div>
+                    <div class="order-1 md:order-2 relative aspect-[4/5] overflow-hidden rounded-lg">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                            data-alt="Indian bride wearing heavy gold jewelry sets"
+                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDz7OYDCqdUtuuIhTFrJbplblNc_zS81BvKjsgs_zuHDxzSyhfP27YG1jo5POj4aBf4zxRY__adpZPrIuO35hqAtts4RWvOn8VtQDy_zERnJaQKC0PUWWmUCtMNTkzgkOfuu4ib5IRMm-Qgl_33TGx9uS_YGvJqTXtNVAkHv3WxY1ZWrxGJQWVLHFvSHr0OYnKP1ekxvljvq62RYBOAOc3I1goexzaSYFDeqGU5FCdN_Sl2WWCYj1yXIkmhLXmeAQpL64ZvRkAr7DvM');">
+                        </div>
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500">
+                        </div>
+                    </div>
+                </div>
+                <!-- Mia -->
+                <div class="group relative grid md:grid-cols-2 gap-12 items-center">
+                    <div class="relative aspect-[4/5] overflow-hidden rounded-lg">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                            data-alt="Modern woman wearing elegant minimalist gold jewelry"
+                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCYLxev2kPfNaTRShQK8pWVESzd8BDVUWC-H42t2ayFi0ccE32KAZ1ep5P761mbBl6yBfKUymGUOSs-pNOT9JkS-qE8ZRG4jFS6KVLfXAA5tbV10xkLI3yn_etI4TZbgI-gOyXI_VP5ENXxZS57SPzaAdFHuqxPWvtN1zc6apRMvVloOdKILMGTxs4ZCKC294nuZGEWhVlHXPi0BHzx91A5PkNT5NHXHb9yB_dYYQvVN3sN3f64eNH4FIkYktpcjz2soZP4HyFWSXHp');">
+                        </div>
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500">
+                        </div>
+                    </div>
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="font-serif text-4xl md:text-5xl text-white mb-4 italic">Mia</h3>
+                            <p class="text-primary font-medium tracking-widest uppercase text-xs mb-6">Modern Elegance
+                            </p>
+                            <p class="text-slate-400 leading-relaxed max-w-md font-light">Designed for the woman of
+                                today. Mia offers versatile, chic, and light-weight jewelry that transitions seamlessly
+                                from boardroom meetings to cocktail evenings. Sophistication in every line.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-white/5 border border-white/10 text-center">
+                                <span class="block text-2xl font-serif text-primary">14k</span>
+                                <span class="text-[10px] uppercase tracking-widest text-slate-500">Rose Gold</span>
+                            </div>
+                            <div class="p-4 bg-white/5 border border-white/10 text-center">
+                                <span class="block text-2xl font-serif text-primary">0.5ct</span>
+                                <span class="text-[10px] uppercase tracking-widest text-slate-500">Daily Diamonds</span>
+                            </div>
+                        </div>
+                        <a class="inline-flex items-center gap-2 group/link text-white text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors"
+                            href="#">
+                            Explore Mia <span
+                                class="material-symbols-outlined group-hover/link:translate-x-1 transition-transform">arrow_forward</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- Aveen -->
+                <div class="group relative grid md:grid-cols-2 gap-12 items-center">
+                    <div class="order-2 md:order-1 space-y-8">
+                        <div>
+                            <h3 class="font-serif text-4xl md:text-5xl text-white mb-4 italic">Aveen</h3>
+                            <p class="text-primary font-medium tracking-widest uppercase text-xs mb-6">Timeless Heritage
+                            </p>
+                            <p class="text-slate-400 leading-relaxed max-w-md font-light">A tribute to the royal
+                                archives. Aveen features rare gemstones, uncut diamonds (Polki), and traditional
+                                meenakari work that echoes the grandeur of India's princely states.</p>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="flex -space-x-3">
+                                <div class="size-12 rounded-full border-2 border-background-dark bg-cover"
+                                    data-alt="Close up of emerald stone"
+                                    style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDxtHb19LqcJUIp2vrbZ-2Q2a4Qb2dqoEz4ef3qTM1RDEXxH3njTQXkGlrK6uorM6UtMiwoDjp77f_JvLSZOKjJWW0hH0q-I04THAXHETV9boMkTWo3ki15AuoPpEX0iL-Yy1OIEDhkkWddbnCvchg-EXSRBvlPy0bohH3HjP5suKdC_quWIzuG5SiltQklOaNNXCqQlOxTktZb3Y1hFy0h6BDQUMtRXZR2yZg2H_gVrM93OSPWQPvqUTrf3Qo5wUwKfiOzSuKU-xdP');">
+                                </div>
+                                <div class="size-12 rounded-full border-2 border-background-dark bg-cover"
+                                    data-alt="Close up of ruby stone"
+                                    style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBdk-jgIgYivs82rH9ghO8T-fNmDFM2SaUxuNHclNaj0AThhp3hXjH6MAju2slb2Hy7fPTZG6ntEVVF93PQCzBsSp4I0XFmV7hKtQFhNNQ8JloIdSkm6Da9tgw_-BRL2p73sskwCW9fW8pGsQjeEzItQ1dDGfRWpGCxfxCzCXZ55au_GchXShHbIzoPKS2xPt9DDxVkpAVclb0g4r38BFK5LtaQtXkf_BqFQFnbyYqMRIv1H2I1NvMiDzJXTnogXijzQccd2gZD0v7K');">
+                                </div>
+                                <div class="size-12 rounded-full border-2 border-background-dark bg-cover"
+                                    data-alt="Close up of sapphire stone"
+                                    style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCuXzC8_ncq5cF8SblhoRuymiydGERJFlSrozABuK0CEE33bQe9MoOGTuLzWxvCwG98ET3poYyi8R0kb2aWzW7duh4lMUsCZNC7F7FQOnn0vhAPndhLbR-yNxn0I2h7goMC51FP-bsZj6Dje_2Gmj8e56VrcgnjnFfJZzqRsVpu7QBUFAZSSIO3nxXOcEbtxGtx--_uagcpFjheER7CKhSA1FxaeLHgulO1SrPPjGsEqrocO6Jf7wvBPJvy0seKkASz9T4LxGWdhKUl');">
+                                </div>
+                            </div>
+                            <span class="text-xs text-slate-400 italic">Limited Edition Series</span>
+                        </div>
+                        <a class="inline-flex items-center gap-2 group/link text-white text-xs font-bold uppercase tracking-widest hover:text-primary transition-colors"
+                            href="#">
+                            Explore Aveen <span
+                                class="material-symbols-outlined group-hover/link:translate-x-1 transition-transform">arrow_forward</span>
+                        </a>
+                    </div>
+                    <div class="order-1 md:order-2 relative aspect-[4/5] overflow-hidden rounded-lg">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                            data-alt="Antique polki diamond necklace with emeralds"
+                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDEZXwbB4-nNQwbMWUAWdXvLBrGAuY0xRRmr6YdUWpFrCQUIuf-fU5ChVehUXgG883c96kfF8HqlwcMx5Q0G7pfDmsBiUCbtF1ogeqBnkLlp66UhidBZXqFothY4F1EbfGil61HyP2gM3Qa830QXiUK3ervnNQ7ENMmYnYQ0sUsaQNUYETj7rWsmlWBlV09befxE6EdBMMmwTRbxDvlAdIc_vCVk9wmtbzIG_rgC0nyP4kRligK3iboHdLUsSAJ-TKe3T64iYgOP1ux');">
+                        </div>
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Newsletter / Contact -->
+        <section class="bg-white/5 border-y border-white/10 py-20 px-6 lg:px-20 text-center">
+            <div class="max-w-2xl mx-auto space-y-8">
+                <span class="material-symbols-outlined text-primary text-5xl">mail</span>
+                <h2 class="font-serif text-3xl text-white">Join the Circle of Elegance</h2>
+                <p class="text-slate-400 font-light">Subscribe to receive exclusive previews of our new collections and
+                    private event invitations.</p>
+                <form class="flex flex-col sm:flex-row gap-4">
+                    <input
+                        class="flex-1 bg-background-dark border-white/10 text-white focus:border-primary focus:ring-primary px-6 py-4"
+                        placeholder="Your email address" type="email" />
+                    <button
+                        class="bg-primary text-white px-8 py-4 text-xs font-bold uppercase tracking-widest whitespace-nowrap">Subscribe</button>
+                </form>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer class="bg-background-dark text-slate-500 py-16 px-6 lg:px-20">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 border-b border-white/5 pb-12">
+            <div class="col-span-2 md:col-span-1 space-y-6">
+                <div class="flex items-center gap-3 text-white">
+                    <span class="material-symbols-outlined text-2xl text-primary">diamond</span>
+                    <h2 class="font-serif text-xl font-bold tracking-widest uppercase">Tanishq</h2>
+                </div>
+                <p class="text-sm leading-relaxed font-light">India's most loved jewelry brand, crafting dreams into
+                    reality since 1994.</p>
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-white text-xs font-bold uppercase tracking-widest">Company</h4>
+                <ul class="text-sm space-y-2 font-light">
+                    <li><a class="hover:text-primary transition-colors" href="#">About Us</a></li>
+                    <li><a class="hover:text-primary transition-colors" href="#">Careers</a></li>
+                    <li><a class="hover:text-primary transition-colors" href="#">Investor Relations</a></li>
+                </ul>
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-white text-xs font-bold uppercase tracking-widest">Support</h4>
+                <ul class="text-sm space-y-2 font-light">
+                    <li><a class="hover:text-primary transition-colors" href="#">Diamond Guide</a></li>
+                    <li><a class="hover:text-primary transition-colors" href="#">Gold Rate</a></li>
+                    <li><a class="hover:text-primary transition-colors" href="#">Find a Store</a></li>
+                </ul>
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-white text-xs font-bold uppercase tracking-widest">Social</h4>
+                <div class="flex gap-4">
+                    <a class="hover:text-primary transition-colors" href="#"><span
+                            class="material-symbols-outlined">public</span></a>
+                    <a class="hover:text-primary transition-colors" href="#"><span
+                            class="material-symbols-outlined">chat</span></a>
+                    <a class="hover:text-primary transition-colors" href="#"><span
+                            class="material-symbols-outlined">camera</span></a>
+                </div>
+            </div>
+        </div>
+        <div
+            class="max-w-7xl mx-auto pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] uppercase tracking-widest font-medium">
+            <p>© 2024 Titan Company Limited. All Rights Reserved.</p>
+            <div class="flex gap-8">
+                <a class="hover:text-white transition-colors" href="#">Privacy Policy</a>
+                <a class="hover:text-white transition-colors" href="#">Terms of Use</a>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
