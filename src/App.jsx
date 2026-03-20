@@ -15,12 +15,14 @@ import Checkout from './pages/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation';
 import OrderHistory from './pages/OrderHistory';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminOrderTracking from './pages/AdminOrderTracking';
 import AdminLogin from './pages/AdminLogin';
 import CareGuide from './pages/CareGuide';
 import SizeGuide from './pages/SizeGuide';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import Landing from './pages/Landing';
+import AdminOrderManagement from './pages/AdminOrderManagement';
 
 function AppContent() {
   const location = useLocation();
@@ -54,6 +56,8 @@ function AppContent() {
           {/* Admin Routes */}
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          {/* <Route path="/admin/order" element={<AdminOrderManagement />} /> */}
+          <Route path="/admin/orders/:id" element={<AdminOrderTracking />} />
         </Routes>
       </main>
 

@@ -2,6 +2,13 @@ import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
+import AdminOrderManagement from './AdminOrderManagement';
+import AdminCustomerManagement from './AdminCustomerManagement';
+import AdminCollectionManagement from './AdminCollectionManagement';
+import AdminPolicyManagement from './AdminPolicyManagement';
+import AdminCouponManagement from './AdminCouponManagement';
+import AdminSettings from './AdminSettings';
+import AdminProfile from './AdminProfile';
 
 export default function AdminDashboard() {
     const { user, loading: authLoading } = useContext(AuthContext);
@@ -13,6 +20,7 @@ export default function AdminDashboard() {
     const [orders, setOrders] = useState([]);
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(true);
 
     // Modal states
@@ -24,6 +32,10 @@ export default function AdminDashboard() {
     const [editCategoryId, setEditCategoryId] = useState(null);
     const [categoryForm, setCategoryForm] = useState({ name: '', description: '' });
 
+    // Inventory Pagination State (Moved from tab function to fix Hook violation)
+    const [inventoryCurrentPage, setInventoryCurrentPage] = useState(1);
+    const inventoryItemsPerPage = 10;
+
     useEffect(() => {
         if (authLoading) return;
         if (!user || user.role !== 'admin') {
@@ -34,24 +46,78 @@ export default function AdminDashboard() {
         fetchData(activeTab);
     }, [user, navigate, activeTab, authLoading]);
 
+    // High Fidelity Dummy Data
+    const dummyStats = {
+        totalRevenue: { value: '₹1,284,500', growth: '+12%', icon: 'payments' },
+        todayRevenue: { value: '₹42,390', growth: '+8%', icon: 'savings' },
+        activeCustomers: { value: '1,402', status: 'Static', icon: 'groups' },
+        activeBookings: { value: '28', status: '4 New', icon: 'event_available' }
+    };
+
+    const dummyAppointments = [
+        { id: 1, name: 'Amara Singh', service: 'Diamond Consultation', time: '14:30', status: 'TODAY', image: 'https://i.pravatar.cc/150?u=1' },
+        { id: 2, name: 'Rohan Mehta', service: 'Custom Ring Fitting', time: '16:00', status: 'TODAY', image: 'https://i.pravatar.cc/150?u=2' },
+        { id: 3, name: 'Elena Petrova', service: 'Watch Servicing', time: '09:30', status: 'TOMORROW', image: 'https://i.pravatar.cc/150?u=3' },
+        { id: 4, name: 'David Chen', service: 'Gift Selection', time: '11:00', status: 'TOMORROW', image: 'https://i.pravatar.cc/150?u=4' },
+        { id: 5, name: 'Sophie Turner', service: 'Necklace Valuation', time: '14:00', status: 'TOMORROW', image: 'https://i.pravatar.cc/150?u=5' }
+    ];
+
+    const dummyLatestOrders = [
+        { id: '#RJ-9021', customer: 'Aarav Patel', status: 'DELIVERED', value: '₹12,400' },
+        { id: '#RJ-9022', customer: 'Sanya Mirza', status: 'PROCESSING', value: '₹8,950' },
+        { id: '#RJ-9023', customer: 'Vikram Rao', status: 'SHIPPED', value: '₹22,000' },
+        { id: '#RJ-9024', customer: 'Maya Joshi', status: 'DELIVERED', value: '₹5,200' },
+        { id: '#RJ-9025', customer: 'Neil Kumar', status: 'PENDING', value: '₹14,750' }
+    ];
+
+    const dummyLatestPayments = [
+        { id: 'TXN-482910', method: 'Visa Ending 4291', amount: '₹4,500.00', status: 'success' },
+        { id: 'TXN-482911', method: 'Bank Transfer', amount: '₹18,200.00', status: 'success' },
+        { id: 'TXN-482912', method: 'Apple Pay', amount: '₹1,250.00', status: 'success' },
+        { id: 'TXN-482913', method: 'MasterCard 8821', amount: '₹6,800.00', status: 'warning' },
+        { id: 'TXN-482914', method: 'Internal Credit', amount: '₹950.00', status: 'success' }
+    ];
+
     const fetchData = async (tab) => {
         setLoading(true);
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
+            const token = localStorage.getItem('token');
+            const config = { headers: { Authorization: `Bearer ${token}` } };
 
             if (tab === 'orders') {
                 const { data } = await axios.get('/api/orders', config);
                 setOrders(data);
-            } else if (tab === 'products') {
-                const [productsRes, categoriesRes] = await Promise.all([
-                    axios.get('/api/products'),
-                    axios.get('/api/categories')
-                ]);
-                setProducts(productsRes.data);
-                setCategories(categoriesRes.data);
+            } else if (tab === 'products' || tab === 'inventory') {
+                try {
+                    const [productsRes, categoriesRes] = await Promise.all([
+                        axios.get('/api/products', config),
+                        axios.get('/api/categories', config)
+                    ]);
+                    setProducts(productsRes.data);
+                    setCategories(categoriesRes.data);
+                } catch (err) {
+                    console.warn("Using placeholder product data (API 404)");
+                    // Ensure products is at least an empty array to prevent map errors
+                    if (products.length === 0) setProducts([]);
+                }
             } else if (tab === 'categories') {
-                const { data } = await axios.get('/api/categories');
+                const { data } = await axios.get('/api/categories', config);
                 setCategories(data);
+            } else if (tab === 'customers') {
+                try {
+                    const { data } = await axios.get('/api/users', config);
+                    setCustomers(data);
+                } catch (err) {
+                    console.warn("Using placeholder customer data (API 404)");
+                    // Will fallback to dummy data in the component
+                }
+            } else if (tab === 'dashboard') {
+                const [ordersRes, usersRes] = await Promise.allSettled([
+                    axios.get('/api/orders', config),
+                    axios.get('/api/users', config)
+                ]);
+                if (ordersRes.status === 'fulfilled') setOrders(ordersRes.value.data);
+                if (usersRes.status === 'fulfilled') setCustomers(usersRes.value.data);
             }
         } catch (error) {
             console.error(`Failed to fetch ${tab} data:`, error);
@@ -163,426 +229,648 @@ export default function AdminDashboard() {
         <div className="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 selection:bg-primary/30 min-h-screen">
             <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
                 <div className="layout-container flex h-full grow flex-col">
-                    <header className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 bg-white/50 dark:bg-obsidian/50 backdrop-blur-md px-6 py-3 sticky top-0 z-50">
-                        <div className="flex items-center gap-8">
-                            <div className="flex items-center gap-3 text-primary">
-                                <Link to="/" className="size-8 flex items-center justify-center bg-primary rounded-lg text-white">
-                                    <span className="material-symbols-outlined">diamond</span>
-                                </Link>
-                                <h2 className="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">
-                                    Tanishq <span className="text-primary">Admin</span>
-                                </h2>
-                            </div>
-                            <label className="hidden md:flex flex-col min-w-72 h-10">
-                                <div className="flex w-full flex-1 items-stretch rounded-xl h-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10">
-                                    <div className="text-slate-500 dark:text-slate-400 flex items-center justify-center pl-4">
-                                        <span className="material-symbols-outlined">search</span>
-                                    </div>
-                                    <input className="form-input flex w-full border-none bg-transparent focus:ring-0 h-full placeholder:text-slate-500 dark:placeholder:text-slate-400 px-4 text-sm outline-none w-full" placeholder="Search transactions, clients..." type="text" />
+                    <header className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 bg-white/90 dark:bg-obsidian/90 backdrop-blur-xl px-10 py-5 sticky top-0 z-50">
+                        <div className="flex items-center gap-12 flex-1">
+                            {/* Brand Logo moved to Header */}
+                            <div className="flex items-center gap-3 px-2 group cursor-pointer mr-6" onClick={() => setActiveTab('dashboard')}>
+                                <div className="size-11 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/20 group-hover:rotate-12 transition-transform">
+                                    <span className="material-symbols-outlined text-white text-[24px]">diamond</span>
                                 </div>
-                            </label>
+                                <div className="flex flex-col">
+                                    <h2 className="text-slate-900 dark:text-white text-md font-black leading-tight tracking-tight uppercase">
+                                        Radhe <span className="text-primary">Jewels</span>
+                                    </h2>
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[2px]">LUXURY CURATOR</p>
+                                </div>
+                            </div>
+
+                            <div className="relative w-full max-w-lg group">
+                                <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-primary transition-colors">
+                                    <span className="material-symbols-outlined text-[22px]">search</span>
+                                </div>
+                                <input
+                                    className="w-full bg-slate-100/50 dark:bg-white/5 border border-transparent focus:bg-white dark:focus:bg-white/10 focus:border-primary/20 rounded-2xl h-12 pl-14 pr-5 text-sm font-medium outline-none shadow-sm focus:ring-4 focus:ring-primary/5 transition-all placeholder:text-slate-400 dark:text-white"
+                                    placeholder="Search inventory or orders..."
+                                    type="text"
+                                />
+                            </div>
                         </div>
-                        <div className="flex items-center gap-4">
-                            <div className="flex gap-2">
-                                <button className="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-primary/10 transition-colors cursor-pointer">
-                                    <span className="material-symbols-outlined">notifications</span>
-                                </button>
-                                <button className="flex items-center justify-center rounded-xl h-10 w-10 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-primary/10 transition-colors cursor-pointer">
-                                    <span className="material-symbols-outlined">settings</span>
+                        <div className="flex items-center gap-8">
+                            <div className="flex items-center gap-6">
+                                <button className="text-slate-500 hover:text-primary text-[11px] font-black uppercase tracking-widest transition-all cursor-pointer">Export CSV</button>
+                                <button onClick={() => { setProductForm({ name: '', categoryId: categories[0]?._id || '', price: '', weight: '', metalType: '', purity: '', description: '', stock: '', imageUrl: '' }); setEditProductId(null); setShowProductModal(true); }} className="bg-primary text-white px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-widest shadow-2xl shadow-primary/40 hover:brightness-110 active:scale-95 transition-all cursor-pointer transform hover:-translate-y-0.5">
+                                    Add New Product
                                 </button>
                             </div>
-                            <div className="h-10 w-10 rounded-full border-2 border-primary/50 p-0.5 overflow-hidden">
-                                <img className="h-full w-full object-cover rounded-full" alt="Admin profile portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAysBC8a8RA1JBwCz5k0BcCRBSBQiqTHPzutqnQPsLMzlH6MMA1yTdrCJ2bOdcchVOQHvjmrpBb0ld52DPgy41ESBIV9y3Hem4sHzuhbTEzxtaxSHaypIh0dudTon0EQePVlQMlIXmnkGDhFedUay-mRfPPYVgBgWeQUDy9L6DaDo3iNSW4M8n9QtaM1cD_yLRdymAX7PqQvlyjoJboy56hxDJ9rv-TbELd8Kj5h7Wyrwx56O8tgaQd_vV5PwFeIepfuQAfCzHd-Aeb" />
+                            <div className="flex items-center gap-4 border-l border-slate-200 dark:border-white/10 pl-8">
+                                <button className="relative flex items-center justify-center rounded-2xl h-11 w-11 bg-slate-100/50 dark:bg-white/5 text-slate-500 hover:bg-primary/10 hover:text-primary transition-all cursor-pointer group">
+                                    <span className="material-symbols-outlined text-[24px]">notifications</span>
+                                    <span className="absolute top-3 right-3 size-2.5 bg-red-500 rounded-full border-2 border-white dark:border-obsidian group-hover:scale-125 transition-transform"></span>
+                                </button>
+                                <button onClick={() => setActiveTab('settings')} className="flex items-center justify-center rounded-2xl h-11 w-11 bg-slate-100/50 dark:bg-white/5 text-slate-500 hover:bg-primary/10 hover:text-primary transition-all cursor-pointer">
+                                    <span className="material-symbols-outlined text-[22px]">settings</span>
+                                </button>
+                                <div onClick={() => setActiveTab('profile')} className="h-11 w-11 rounded-2xl border-2 border-slate-200 dark:border-white/20 p-0.5 ml-2 cursor-pointer hover:border-primary hover:rotate-3 transition-all overflow-hidden shadow-inner">
+                                    <img className="h-full w-full object-cover rounded-xl" alt="Admin profile" src="https://i.pravatar.cc/150?u=admin" />
+                                </div>
                             </div>
                         </div>
                     </header>
 
                     <div className="flex flex-1 flex-col lg:flex-row">
-                        <aside className="w-full xl:w-64 flex-col bg-white dark:bg-obsidian border-r border-slate-200 dark:border-white/5 p-4 hidden lg:flex">
-                            <nav className="flex flex-col gap-1">
-                                <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest px-3 mb-2">Main Menu</div>
-                                <button onClick={() => setActiveTab('dashboard')} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === 'dashboard' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}`}>
-                                    <span className="material-symbols-outlined text-[20px]">dashboard</span>
-                                    <span className="text-sm font-semibold">Dashboard</span>
+                        <aside className="w-full lg:w-72 flex flex-col bg-white dark:bg-obsidian/50 border-r border-slate-100 dark:border-white/5 p-6 hidden lg:flex">
+                            <nav className="flex flex-col gap-1.5 flex-1">
+                                <button onClick={() => setActiveTab('dashboard')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'dashboard' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'dashboard' ? 'text-primary fill-1' : ''}`}>dashboard</span>
+                                    <span className={`text-sm ${activeTab === 'dashboard' ? 'font-black' : 'font-bold'}`}>Dashboard</span>
+                                    {activeTab === 'dashboard' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
                                 </button>
-                                <button onClick={() => setActiveTab('orders')} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === 'orders' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}`}>
-                                    <span className="material-symbols-outlined text-[20px]">payments</span>
-                                    <span className="text-sm font-semibold">Sales & Orders</span>
+                                <button onClick={() => setActiveTab('products')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'products' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'products' ? 'text-primary fill-1' : ''}`}>diamond</span>
+                                    <span className={`text-sm ${activeTab === 'products' ? 'font-black' : 'font-bold'}`}>Inventory</span>
+                                    {activeTab === 'products' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
                                 </button>
-                                <button onClick={() => setActiveTab('products')} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === 'products' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}`}>
-                                    <span className="material-symbols-outlined text-[20px]">inventory</span>
-                                    <span className="text-sm font-semibold">Inventory</span>
+                                <button onClick={() => setActiveTab('collections')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'collections' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'collections' ? 'text-primary fill-1' : ''}`}>category</span>
+                                    <span className={`text-sm ${activeTab === 'collections' ? 'font-black' : 'font-bold'}`}>Collections</span>
+                                    {activeTab === 'collections' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
                                 </button>
-                                <button onClick={() => setActiveTab('categories')} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all cursor-pointer ${activeTab === 'categories' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5'}`}>
-                                    <span className="material-symbols-outlined text-[20px]">category</span>
-                                    <span className="text-sm font-semibold">Categories</span>
+                                <button onClick={() => setActiveTab('orders')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'orders' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'orders' ? 'text-primary fill-1' : ''}`}>shopping_bag</span>
+                                    <span className={`text-sm ${activeTab === 'orders' ? 'font-black' : 'font-bold'}`}>Orders</span>
+                                    {activeTab === 'orders' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
+                                </button>
+                                <button onClick={() => setActiveTab('customers')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'customers' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'customers' ? 'text-primary fill-1' : ''}`}>groups</span>
+                                    <span className={`text-sm ${activeTab === 'customers' ? 'font-black' : 'font-bold'}`}>Customers</span>
+                                    {activeTab === 'customers' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
+                                </button>
+
+                                <button onClick={() => setActiveTab('policies')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'policies' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'policies' ? 'text-primary fill-1' : ''}`}>gavel</span>
+                                    <span className={`text-sm ${activeTab === 'policies' ? 'font-black' : 'font-bold'}`}>Policies</span>
+                                    {activeTab === 'policies' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
+                                </button>
+                                <button onClick={() => setActiveTab('coupons')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'coupons' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'coupons' ? 'text-primary fill-1' : ''}`}>confirmation_number</span>
+                                    <span className={`text-sm ${activeTab === 'coupons' ? 'font-black' : 'font-bold'}`}>Coupons</span>
+                                    {activeTab === 'coupons' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
+                                </button>
+                                <button onClick={() => setActiveTab('reports')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'reports' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'reports' ? 'text-primary fill-1' : ''}`}>analytics</span>
+                                    <span className={`text-sm ${activeTab === 'reports' ? 'font-black' : 'font-bold'}`}>Reports</span>
+                                    {activeTab === 'reports' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
                                 </button>
                             </nav>
-                            <div className="mt-auto p-4 rounded-2xl bg-gradient-to-br from-primary/20 to-transparent border border-primary/10">
-                                <p className="text-xs font-bold text-primary uppercase">Pro Insight</p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Gold prices are trending upwards. Consider luxury stock replenishment.</p>
+
+                            <div className="mt-auto pt-10 space-y-4">
+                                <button className="w-full flex items-center gap-3 px-4 py-3.5 bg-slate-100/80 dark:bg-white/5 rounded-2xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-all cursor-pointer">
+                                    <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                                    <span className="text-xs font-black uppercase tracking-widest">Admin Settings</span>
+                                </button>
+                                <div className="flex items-center gap-3 px-4 py-4 bg-white dark:bg-white/5 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm">
+                                    <div className="size-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20 shadow-inner">
+                                        <span className="material-symbols-outlined text-[22px]">face</span>
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <p className="text-xs font-black text-slate-900 dark:text-white leading-none">Admin User</p>
+                                        <p className="text-[10px] text-slate-400 mt-1.5 font-bold uppercase tracking-widest">Super Admin</p>
+                                    </div>
+                                </div>
                             </div>
                         </aside>
 
                         {/* Mobile Navigation Tabs */}
-                        <div className="lg:hidden flex p-4 overflow-x-auto gap-2 border-b border-white/5">
-                            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap cursor-pointer ${activeTab === 'dashboard' ? 'bg-primary text-white' : 'bg-white/5 text-slate-400'}`}>Dashboard</button>
-                            <button onClick={() => setActiveTab('orders')} className={`px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap cursor-pointer ${activeTab === 'orders' ? 'bg-primary text-white' : 'bg-white/5 text-slate-400'}`}>Orders</button>
-                            <button onClick={() => setActiveTab('products')} className={`px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap cursor-pointer ${activeTab === 'products' ? 'bg-primary text-white' : 'bg-white/5 text-slate-400'}`}>Inventory</button>
-                            <button onClick={() => setActiveTab('categories')} className={`px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap cursor-pointer ${activeTab === 'categories' ? 'bg-primary text-white' : 'bg-white/5 text-slate-400'}`}>Categories</button>
+                        <div className="lg:hidden flex p-4 overflow-x-auto gap-2 border-b border-slate-100 dark:border-white/5 bg-white dark:bg-obsidian">
+                            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'dashboard' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Dashboard</button>
+                            <button onClick={() => setActiveTab('collections')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'collections' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Collections</button>
+                            <button onClick={() => setActiveTab('products')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'products' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Inventory</button>
+                            <button onClick={() => setActiveTab('coupons')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'coupons' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Coupons</button>
+                            <button onClick={() => setActiveTab('policies')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'policies' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Policies</button>
+                            <button onClick={() => setActiveTab('orders')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'orders' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Orders</button>
+                            <button onClick={() => setActiveTab('customers')} className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === 'customers' ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-white/5 text-slate-500'}`}>Customers</button>
                         </div>
 
-                        <main className="flex-1 overflow-y-auto p-6 lg:p-10">
+                        <main className="flex-1 overflow-y-auto p-6 lg:p-10 bg-slate-50/30 dark:bg-background-dark">
 
-                            {/* DASHBOARD TAB (Static HTML Layout) */}
+                            {/* DASHBOARD TAB (Refined Portfolio Overview) */}
                             {activeTab === 'dashboard' && (
                                 <>
-                                    <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10">
-                                        <div>
-                                            <h1 className="text-3xl font-black text-slate-900 dark:text-white leading-tight">Elite Performance Overview</h1>
-                                            <p className="text-slate-500 dark:text-slate-400 font-medium">Monitoring Tanishq's premium market activity for Oct 2023.</p>
+                                    <div className="mb-10 space-y-10">
+                                        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                                            <div>
+                                                <h1 className="text-4xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">Portfolio Overview</h1>
+                                                <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">Welcome back, Curator. Here's your gallery's performance today.</p>
+                                            </div>
+                                            <div className="flex items-center p-1 bg-slate-100 dark:bg-white/5 rounded-2xl border border-slate-200 dark:border-white/10">
+                                                <button className="px-6 py-2 bg-primary text-white rounded-xl text-xs font-bold shadow-lg shadow-primary/20 transition-all cursor-pointer uppercase tracking-widest">Today</button>
+                                                <button className="px-6 py-2 text-slate-500 dark:text-slate-400 rounded-xl text-xs font-bold hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer uppercase tracking-widest">Weekly</button>
+                                                <button className="px-6 py-2 text-slate-500 dark:text-slate-400 rounded-xl text-xs font-bold hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer uppercase tracking-widest">Monthly</button>
+                                            </div>
                                         </div>
-                                        <div className="flex items-center gap-3">
-                                            <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                                <span className="material-symbols-outlined text-lg">calendar_today</span>
-                                                Last 30 Days
-                                            </button>
-                                            <button className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-xl text-sm font-bold shadow-lg shadow-primary/30">
-                                                <span className="material-symbols-outlined text-lg">download</span>
-                                                Export Report
-                                            </button>
+
+                                        {/* Refined Stats Grid (Image 2 Style) */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                            {Object.entries(dummyStats).map(([key, stat]) => (
+                                                <div key={key} className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all group cursor-pointer relative overflow-hidden">
+                                                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-[80px] -mr-12 -mt-12 group-hover:scale-150 transition-transform duration-700"></div>
+                                                    <div className="flex justify-between items-start mb-8 relative z-10">
+                                                        <div className="p-4 rounded-[20px] bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-inner">
+                                                            <span className="material-symbols-outlined text-[28px]">{stat.icon}</span>
+                                                        </div>
+                                                        <span className={`text-[10px] font-black px-3 py-1 rounded-full ${stat.growth ? 'text-green-600 bg-green-100 dark:bg-green-500/10 border border-green-200/50' : 'text-slate-400 bg-slate-100 dark:bg-white/10 border border-slate-200/50'}`}>
+                                                            {stat.growth || stat.status}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-slate-400 dark:text-slate-500 text-[10px] font-black uppercase tracking-[2px] mb-1 relative z-10">
+                                                        {key.replace(/([A-Z])/g, ' $1').trim()}
+                                                    </p>
+                                                    <h3 className="text-3xl font-black text-slate-900 dark:text-white relative z-10 tracking-tight">{stat.value}</h3>
+                                                </div>
+                                            ))}
                                         </div>
                                     </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-                                        <div className="p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <div className="flex justify-between items-start mb-4">
-                                                <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                                                    <span className="material-symbols-outlined">trending_up</span>
+                                    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                                            {/* Sales Performance Chart Placeholder */}
+                                            <div className="xl:col-span-2 p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm">
+                                                <div className="flex items-center justify-between mb-10">
+                                                    <h4 className="text-xl font-black text-slate-900 dark:text-white">Sales Performance</h4>
+                                                    <button className="text-slate-400 hover:text-primary transition-colors cursor-pointer">
+                                                        <span className="material-symbols-outlined">more_horiz</span>
+                                                    </button>
                                                 </div>
-                                                <span className="text-xs font-bold text-emerald-500">+18.2%</span>
-                                            </div>
-                                            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Revenue</p>
-                                            <h3 className="text-2xl font-bold dark:text-white">₹142.8 Cr</h3>
-                                        </div>
-                                        <div className="p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <div className="flex justify-between items-start mb-4">
-                                                <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                                                    <span className="material-symbols-outlined">loyalty</span>
-                                                </div>
-                                                <span className="text-xs font-bold text-emerald-500">+5.4%</span>
-                                            </div>
-                                            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">High-Value Segment</p>
-                                            <h3 className="text-2xl font-bold dark:text-white">₹4.2L <span className="text-sm font-normal text-slate-400">avg</span></h3>
-                                        </div>
-                                        <div className="p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <div className="flex justify-between items-start mb-4">
-                                                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                                                    <span className="material-symbols-outlined">schedule</span>
-                                                </div>
-                                                <span className="text-xs font-bold text-slate-400">Stable</span>
-                                            </div>
-                                            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Active Bookings</p>
-                                            <h3 className="text-2xl font-bold dark:text-white">1,842</h3>
-                                        </div>
-                                        <div className="p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <div className="flex justify-between items-start mb-4">
-                                                <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400">
-                                                    <span className="material-symbols-outlined">inventory_2</span>
-                                                </div>
-                                                <span className="text-xs font-bold text-red-500">-2.1%</span>
-                                            </div>
-                                            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Gold Inventory</p>
-                                            <h3 className="text-2xl font-bold dark:text-white">418.5 kg</h3>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-10">
-                                        <div className="xl:col-span-2 p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <div className="flex items-center justify-between mb-8">
-                                                <h4 className="text-lg font-bold text-slate-900 dark:text-white">Revenue Dynamics: Diamond vs Gold</h4>
-                                                <div className="flex gap-4">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="size-2 rounded-full bg-primary"></span>
-                                                        <span className="text-xs font-medium text-slate-500">Diamond</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="size-2 rounded-full bg-slate-300 dark:bg-white/20"></span>
-                                                        <span className="text-xs font-medium text-slate-500">Gold</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="h-64 relative">
-                                                <svg className="w-full h-full" fill="none" preserveAspectRatio="none" viewBox="0 0 500 150" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="M0 120 C 50 110, 80 40, 120 50 S 180 130, 250 80 S 350 20, 420 40 S 500 10, 500 10 L 500 150 L 0 150 Z" fill="url(#grad-primary)"></path>
-                                                    <path d="M0 120 C 50 110, 80 40, 120 50 S 180 130, 250 80 S 350 20, 420 40 S 500 10, 500 10" stroke="#ec5b13" strokeLinecap="round" strokeWidth="4"></path>
-                                                    <path d="M0 140 C 60 130, 120 140, 200 100 S 300 120, 400 90 S 500 110, 500 110" opacity="0.4" stroke="#94a3b8" strokeDasharray="8 4" strokeLinecap="round" strokeWidth="2"></path>
-                                                    <defs>
-                                                        <linearGradient id="grad-primary" x1="0" x2="0" y1="0" y2="1">
-                                                            <stop offset="0%" stopColor="#ec5b13" stopOpacity="0.2"></stop>
-                                                            <stop offset="100%" stopColor="#ec5b13" stopOpacity="0"></stop>
-                                                        </linearGradient>
-                                                    </defs>
-                                                </svg>
-                                                <div className="flex justify-between mt-4 px-2">
-                                                    <span className="text-xs font-bold text-slate-400">Week 1</span>
-                                                    <span className="text-xs font-bold text-slate-400">Week 2</span>
-                                                    <span className="text-xs font-bold text-slate-400">Week 3</span>
-                                                    <span className="text-xs font-bold text-slate-400">Week 4</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <h4 className="text-lg font-bold mb-6 text-slate-900 dark:text-white">High-Value Segments</h4>
-                                            <div className="space-y-6">
-                                                <div>
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="size-10 rounded-full bg-amber-100 dark:bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                                                                <span className="material-symbols-outlined">stars</span>
+                                                <div className="h-64 relative flex items-end justify-between px-4 pb-2">
+                                                    {/* Simulated Chart Bars */}
+                                                    {[45, 60, 40, 85, 55, 75, 50, 90].map((height, i) => (
+                                                        <div key={i} className="flex flex-col items-center gap-3 w-full">
+                                                            <div className="w-8 rounded-t-xl bg-slate-100 dark:bg-white/5 relative group cursor-pointer overflow-hidden" style={{ height: '140px' }}>
+                                                                <div className="absolute bottom-0 left-0 right-0 bg-primary/20 group-hover:bg-primary transition-all duration-500 rounded-t-xl" style={{ height: `${height}%` }}></div>
                                                             </div>
-                                                            <div>
-                                                                <p className="text-sm font-bold text-slate-900 dark:text-white">Zoya Collection</p>
-                                                                <p className="text-xs text-slate-500">Elite Luxury Clients</p>
-                                                            </div>
+                                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'][i]}</span>
                                                         </div>
-                                                        <p className="text-sm font-black text-slate-900 dark:text-white">42%</p>
-                                                    </div>
-                                                    <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                                                        <div className="h-full bg-primary rounded-full" style={{ width: '42%' }}></div>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="size-10 rounded-full bg-blue-100 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                                                                <span className="material-symbols-outlined">favorite</span>
-                                                            </div>
-                                                            <div>
-                                                                <p className="text-sm font-bold text-slate-900 dark:text-white">Wedding Rivaah</p>
-                                                                <p className="text-xs text-slate-500">High Volume Bridal</p>
-                                                            </div>
-                                                        </div>
-                                                        <p className="text-sm font-black text-slate-900 dark:text-white">35%</p>
-                                                    </div>
-                                                    <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                                                        <div className="h-full bg-blue-500 rounded-full" style={{ width: '35%' }}></div>
-                                                    </div>
-                                                </div>
-                                                <div>
-                                                    <div className="flex items-center justify-between mb-2">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="size-10 rounded-full bg-slate-100 dark:bg-slate-500/10 flex items-center justify-center text-slate-600 dark:text-slate-400">
-                                                                <span className="material-symbols-outlined">diamond</span>
-                                                            </div>
-                                                            <div>
-                                                                <p className="text-sm font-bold text-slate-900 dark:text-white">Investments</p>
-                                                                <p className="text-xs text-slate-500">Bullion & Gold Coins</p>
-                                                            </div>
-                                                        </div>
-                                                        <p className="text-sm font-black text-slate-900 dark:text-white">23%</p>
-                                                    </div>
-                                                    <div className="w-full h-1.5 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                                                        <div className="h-full bg-slate-400 rounded-full" style={{ width: '23%' }}></div>
-                                                    </div>
+                                                    ))}
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
 
-                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                        <div className="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-obsidian border border-slate-200 dark:border-white/5 shadow-sm">
-                                            <div className="flex items-center justify-between mb-6">
-                                                <h4 className="text-lg font-bold text-slate-900 dark:text-white">Real-time Appointment Queue</h4>
-                                                <button className="text-primary text-sm font-bold hover:underline cursor-pointer">View Calendar</button>
-                                            </div>
-                                            <div className="overflow-x-auto">
-                                                <table className="w-full text-left">
-                                                    <thead>
-                                                        <tr className="text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100 dark:border-white/5">
-                                                            <th className="pb-3 px-4">Client</th>
-                                                            <th className="pb-3 px-4">Service</th>
-                                                            <th className="pb-3 px-4">Time</th>
-                                                            <th className="pb-3 px-4">Consultant</th>
-                                                            <th className="pb-3 px-4 text-right">Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-slate-100 dark:divide-white/5">
-                                                        <tr>
-                                                            <td className="py-4 px-4">
-                                                                <div className="flex items-center gap-3">
-                                                                    <div className="size-8 rounded-full bg-slate-200 dark:bg-white/10 flex items-center justify-center font-bold text-xs">AV</div>
-                                                                    <span className="text-sm font-bold">Ananya Verma</span>
+                                            {/* Appointments Section */}
+                                            <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm">
+                                                <div className="flex items-center justify-between mb-8">
+                                                    <h4 className="text-xl font-black text-slate-900 dark:text-white">Appointments</h4>
+                                                    <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
+                                                </div>
+                                                <div className="space-y-6">
+                                                    {dummyAppointments.map(item => (
+                                                        <div key={item.id} className="flex items-center justify-between group cursor-pointer">
+                                                            <div className="flex items-center gap-4">
+                                                                <div className="size-12 rounded-full border-2 border-slate-100 dark:border-white/10 p-0.5 group-hover:border-primary transition-all">
+                                                                    <img className="size-full rounded-full object-cover" src={item.image} alt={item.name} />
                                                                 </div>
-                                                            </td>
-                                                            <td className="py-4 px-4 text-sm font-medium">Bridal Consultation</td>
-                                                            <td className="py-4 px-4">
-                                                                <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-bold">NOW</span>
-                                                            </td>
-                                                            <td className="py-4 px-4 text-sm">Meena Iyer</td>
-                                                            <td className="py-4 px-4 text-right">
-                                                                <button className="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer">more_vert</button>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td className="py-4 px-4">
-                                                                <div className="flex items-center gap-3">
-                                                                    <div className="size-8 rounded-full bg-slate-200 dark:bg-white/10 flex items-center justify-center font-bold text-xs">RK</div>
-                                                                    <span className="text-sm font-bold">Rajesh Khanna</span>
+                                                                <div>
+                                                                    <p className="text-sm font-black text-slate-900 dark:text-white">{item.name}</p>
+                                                                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{item.service}</p>
                                                                 </div>
-                                                            </td>
-                                                            <td className="py-4 px-4 text-sm font-medium">Jewellery Appraisal</td>
-                                                            <td className="py-4 px-4">
-                                                                <span className="text-xs font-medium text-slate-500">14:30 PM</span>
-                                                            </td>
-                                                            <td className="py-4 px-4 text-sm">Sanjay Gupta</td>
-                                                            <td className="py-4 px-4 text-right">
-                                                                <button className="material-symbols-outlined text-slate-400 hover:text-primary cursor-pointer">more_vert</button>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
+                                                            </div>
+                                                            <div className="text-right">
+                                                                <p className="text-xs font-black text-slate-900 dark:text-white">{item.time}</p>
+                                                                <p className={`text-[9px] font-black ${item.status === 'TODAY' ? 'text-primary' : 'text-slate-400'}`}>{item.status}</p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div className="p-6 rounded-2xl bg-gradient-to-br from-background-dark to-obsidian border border-white/5 shadow-xl text-white relative overflow-hidden">
-                                            <div className="relative z-10">
-                                                <h4 className="text-lg font-bold mb-2">Regional Sales Map</h4>
-                                                <p className="text-xs text-slate-400 mb-6">Top performing luxury showrooms</p>
-                                                <div className="space-y-4">
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="size-2 rounded-full bg-primary animate-pulse"></div>
-                                                            <span className="text-sm font-medium">Mumbai, Flagship</span>
-                                                        </div>
-                                                        <span className="text-sm font-bold">₹12.4 Cr</span>
-                                                    </div>
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="size-2 rounded-full bg-primary/60"></div>
-                                                            <span className="text-sm font-medium">Bangalore, Indiranagar</span>
-                                                        </div>
-                                                        <span className="text-sm font-bold">₹8.9 Cr</span>
-                                                    </div>
-                                                    <div className="flex items-center justify-between">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="size-2 rounded-full bg-primary/40"></div>
-                                                            <span className="text-sm font-medium">Delhi, South Extension</span>
-                                                        </div>
-                                                        <span className="text-sm font-bold">₹7.2 Cr</span>
-                                                    </div>
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-10">
+                                            {/* Latest Orders Table */}
+                                            <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden flex flex-col">
+                                                <div className="flex items-center justify-between mb-8">
+                                                    <h4 className="text-xl font-black text-slate-900 dark:text-white">Latest Orders</h4>
+                                                    <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
                                                 </div>
-                                                <div className="mt-8 pt-8 border-t border-white/10">
-                                                    <div className="flex justify-between items-center bg-white/5 p-4 rounded-xl border border-white/5">
-                                                        <div>
-                                                            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest">Global Rank</p>
-                                                            <p className="text-lg font-bold">#1 Premium Retailer</p>
-                                                        </div>
-                                                        <span className="material-symbols-outlined text-primary text-3xl">emoji_events</span>
-                                                    </div>
+                                                <div className="overflow-x-auto -mx-8 px-8">
+                                                    <table className="w-full text-left">
+                                                        <thead>
+                                                            <tr className="text-[10px] font-black text-slate-400 uppercase tracking-[2px] border-b border-slate-100 dark:border-white/5">
+                                                                <th className="pb-4 px-2">Order ID</th>
+                                                                <th className="pb-4 px-2">Customer</th>
+                                                                <th className="pb-4 px-2">Status</th>
+                                                                <th className="pb-4 px-2 text-right">Value</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-slate-50 dark:divide-white/5">
+                                                            {dummyLatestOrders.map(order => (
+                                                                <tr key={order.id} className="group hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
+                                                                    <td className="py-4 px-2 text-xs font-black text-slate-900 dark:text-white tracking-widest">{order.id}</td>
+                                                                    <td className="py-4 px-2 text-sm font-bold text-slate-600 dark:text-slate-400">{order.customer}</td>
+                                                                    <td className="py-4 px-2">
+                                                                        <span className={`text-[9px] font-black px-2 py-1 rounded-full ${order.status === 'DELIVERED' ? 'text-emerald-600 bg-emerald-100 dark:bg-emerald-500/10' :
+                                                                            order.status === 'PROCESSING' ? 'text-amber-600 bg-amber-100 dark:bg-amber-500/10' :
+                                                                                'text-blue-600 bg-blue-100 dark:bg-blue-500/10'
+                                                                            }`}>
+                                                                            {order.status}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td className="py-4 px-2 text-right text-sm font-black text-slate-900 dark:text-white">{order.value}</td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
                                                 </div>
                                             </div>
-                                            <div className="absolute -bottom-10 -right-10 opacity-10">
-                                                <span className="material-symbols-outlined text-[200px]">public</span>
+
+                                            {/* Latest Payments Table */}
+                                            <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden flex flex-col">
+                                                <div className="flex items-center justify-between mb-8">
+                                                    <h4 className="text-xl font-black text-slate-900 dark:text-white">Latest Payments</h4>
+                                                    <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
+                                                </div>
+                                                <div className="overflow-x-auto -mx-8 px-8">
+                                                    <table className="w-full text-left">
+                                                        <thead>
+                                                            <tr className="text-[10px] font-black text-slate-400 uppercase tracking-[2px] border-b border-slate-100 dark:border-white/5">
+                                                                <th className="pb-4 px-2">Transaction ID</th>
+                                                                <th className="pb-4 px-2">Method</th>
+                                                                <th className="pb-4 px-2 text-right">Amount</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody className="divide-y divide-slate-50 dark:divide-white/5">
+                                                            {dummyLatestPayments.map(pay => (
+                                                                <tr key={pay.id} className="group hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
+                                                                    <td className="py-4 px-2 flex items-center gap-3">
+                                                                        <div className={`size-1.5 rounded-full ${pay.status === 'success' ? 'bg-emerald-500' : 'bg-amber-500'}`}></div>
+                                                                        <span className="text-xs font-black text-slate-900 dark:text-white tracking-widest">{pay.id}</span>
+                                                                    </td>
+                                                                    <td className="py-4 px-2 text-sm font-bold text-slate-600 dark:text-slate-400">{pay.method}</td>
+                                                                    <td className={`py-4 px-2 text-right text-sm font-black ${pay.status === 'success' ? 'text-emerald-500' : 'text-slate-900 dark:text-white'}`}>{pay.amount}</td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </>
                             )}
 
-
                             {/* ORDERS TAB (Dynamic) */}
                             {activeTab === 'orders' && (
-                                <div className="space-y-6">
-                                    <h2 className="text-2xl font-bold border-b border-white/10 pb-4 text-slate-900 dark:text-white">All Orders</h2>
-                                    {loading ? (
-                                        <div className="flex items-center justify-center p-20 text-primary font-bold">Loading Data...</div>
-                                    ) : (
-                                        <div className="overflow-x-auto">
-                                            <table className="w-full text-left text-sm">
-                                                <thead className="bg-white/5 text-slate-500 uppercase text-xs tracking-widest border-b border-white/10">
-                                                    <tr>
-                                                        <th className="px-4 py-3 font-bold">Order ID</th>
-                                                        <th className="px-4 py-3 font-bold">User</th>
-                                                        <th className="px-4 py-3 font-bold">Date</th>
-                                                        <th className="px-4 py-3 font-bold">Total</th>
-                                                        <th className="px-4 py-3 font-bold">Status</th>
-                                                        <th className="px-4 py-3 font-bold">Actions</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-white/5">
-                                                    {orders.map(order => (
-                                                        <tr key={order._id} className="hover:bg-white/5 transition-colors">
-                                                            <td className="px-4 py-4 font-mono text-xs text-slate-600 dark:text-slate-300">{order._id.substring(order._id.length - 6)}</td>
-                                                            <td className="px-4 py-4 font-medium text-slate-900 dark:text-white">{order.userId?.name || 'Unknown'}</td>
-                                                            <td className="px-4 py-4 text-slate-600 dark:text-slate-300">{new Date(order.createdAt).toLocaleDateString()}</td>
-                                                            <td className="px-4 py-4 font-bold text-slate-900 dark:text-white">${order.totalAmount.toLocaleString()}</td>
-                                                            <td className="px-4 py-4">
-                                                                <select
-                                                                    value={order.orderStatus}
-                                                                    onChange={(e) => updateOrderStatus(order._id, e.target.value)}
-                                                                    className={`text-xs font-bold uppercase tracking-widest p-1 rounded border-none outline-none cursor-pointer focus:ring-1 focus:ring-primary ${order.orderStatus === 'Delivered' ? 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-500/10' :
-                                                                        order.orderStatus === 'Cancelled' ? 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-500/10' : 'text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-500/10'
-                                                                        }`}
-                                                                >
-                                                                    <option value="Pending">Pending</option>
-                                                                    <option value="Processing">Processing</option>
-                                                                    <option value="Shipped">Shipped</option>
-                                                                    <option value="Delivered">Delivered</option>
-                                                                    <option value="Cancelled">Cancelled</option>
-                                                                </select>
-                                                            </td>
-                                                            <td className="px-4 py-4">
-                                                                <button className="text-primary hover:underline text-xs font-bold uppercase tracking-widest cursor-pointer">View</button>
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                                    {orders.length === 0 && (
-                                                        <tr><td colSpan="6" className="text-center py-8 text-slate-500">No orders found.</td></tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    )}
-                                </div>
+                                <AdminOrderManagement
+                                    orders={orders}
+                                    loading={loading}
+                                    updateOrderStatus={updateOrderStatus}
+                                />
                             )}
 
-                            {/* PRODUCTS TAB (Dynamic) */}
-                            {activeTab === 'products' && (
-                                <div className="space-y-6">
-                                    <div className="flex justify-between items-center border-b border-white/10 pb-4">
-                                        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Products Inventory</h2>
-                                        <button onClick={() => { setProductForm({ name: '', categoryId: categories[0]?._id || '', price: '', weight: '', metalType: '', purity: '', description: '', stock: '', imageUrl: '' }); setEditProductId(null); setShowProductModal(true); }} className="bg-primary text-white shadow-lg shadow-primary/30 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-primary/90 transition-colors cursor-pointer">
-                                            <span className="material-symbols-outlined text-sm">add</span> New Product
-                                        </button>
-                                    </div>
-                                    {loading ? (
-                                        <div className="flex items-center justify-center p-20 text-primary font-bold">Loading Data...</div>
-                                    ) : (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                            {products.map(product => (
-                                                <div key={product._id} className="bg-white dark:bg-obsidian border border-slate-200 dark:border-white/10 rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
-                                                    <div className="aspect-square bg-slate-100 dark:bg-slate-800 rounded-xl mb-2 overflow-hidden flex items-center justify-center">
-                                                        {product.images && product.images.length > 0 ? (
-                                                            <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
-                                                        ) : (
-                                                            <span className="material-symbols-outlined text-4xl text-slate-400 dark:text-slate-600">image</span>
-                                                        )}
+                            {activeTab === 'customers' && (
+                                <AdminCustomerManagement customers={customers} loading={loading} />
+                            )}
+
+                            {activeTab === 'collections' && <AdminCollectionManagement />}
+
+                            {activeTab === 'policies' && <AdminPolicyManagement />}
+
+                            {activeTab === 'coupons' && <AdminCouponManagement />}
+
+                            {activeTab === 'settings' && <AdminSettings />}
+
+                            {activeTab === 'profile' && <AdminProfile />}
+
+                            {activeTab === 'products' && (() => {
+                                const totalPages = Math.ceil(products.length / inventoryItemsPerPage);
+                                const indexOfLastItem = inventoryCurrentPage * inventoryItemsPerPage;
+                                const indexOfFirstItem = indexOfLastItem - inventoryItemsPerPage;
+                                const currentProducts = products.slice(indexOfFirstItem, indexOfLastItem);
+
+                                return (
+                                    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
+                                        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                                            <div>
+                                                <h1 className="text-4xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">Inventory Management</h1>
+                                                <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">Tracking {products.length.toLocaleString()} luxury jewelry pieces across all collections.</p>
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <button onClick={() => setActiveTab('categories')} className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 transition-all cursor-pointer shadow-sm">
+                                                    <span className="material-symbols-outlined text-[18px]">category</span>
+                                                    Filter by Category
+                                                </button>
+                                                <button className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 rounded-2xl text-[11px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/10 transition-all cursor-pointer shadow-sm">
+                                                    <span className="material-symbols-outlined text-[18px]">sort</span>
+                                                    Sort by Stock
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/* Image 2 Accurate Stats Cards */}
+                                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                                            <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm relative overflow-hidden group">
+                                                <div className="flex items-center gap-4 mb-4">
+                                                    <div className="size-10 rounded-2xl bg-orange-100/50 dark:bg-orange-500/10 flex items-center justify-center text-orange-600">
+                                                        <span className="material-symbols-outlined text-[20px]">inventory_2</span>
                                                     </div>
-                                                    <h3 className="font-bold text-sm line-clamp-1 text-slate-900 dark:text-white">{product.name}</h3>
-                                                    <div className="flex justify-between items-center">
-                                                        <span className="text-primary font-bold">${product.price.toLocaleString()}</span>
-                                                        <span className="text-xs px-2 py-1 bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 font-bold rounded">Stock: {product.stock}</span>
-                                                    </div>
-                                                    <div className="flex gap-2 mt-2 pt-2 border-t border-slate-200 dark:border-white/10">
-                                                        <button onClick={() => openEditProduct(product)} className="flex-1 text-xs font-bold uppercase tracking-widest border border-slate-300 dark:border-white/20 hover:bg-slate-50 dark:hover:bg-white/5 py-1.5 rounded-lg transition-colors cursor-pointer text-slate-600 dark:text-slate-300">Edit</button>
-                                                        <button onClick={() => deleteProduct(product._id)} className="flex-1 text-xs font-bold uppercase tracking-widest border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 py-1.5 rounded-lg transition-colors cursor-pointer">Delete</button>
+                                                    <span className="text-[10px] font-black text-green-500 bg-green-100 dark:bg-green-500/10 px-2 py-0.5 rounded-full">+2.4%</span>
+                                                </div>
+                                                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1">Total Stock Items</p>
+                                                <h3 className="text-3xl font-black text-slate-900 dark:text-white">{products.length.toLocaleString()}</h3>
+                                            </div>
+
+                                            <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm relative overflow-hidden">
+                                                <div className="flex items-center gap-4 mb-4">
+                                                    <div className="size-10 rounded-2xl bg-amber-100/50 dark:bg-amber-500/10 flex items-center justify-center text-amber-600">
+                                                        <span className="material-symbols-outlined text-[20px]">warning</span>
                                                     </div>
                                                 </div>
-                                            ))}
+                                                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1">Low Stock Alerts</p>
+                                                <div className="flex items-baseline gap-3">
+                                                    <h3 className="text-3xl font-black text-slate-900 dark:text-white">18</h3>
+                                                    <span className="text-[9px] font-bold text-orange-600 uppercase tracking-widest">Under 5 units</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm relative overflow-hidden">
+                                                <div className="flex items-center gap-4 mb-4">
+                                                    <div className="size-10 rounded-2xl bg-red-100/50 dark:bg-red-500/10 flex items-center justify-center text-red-600">
+                                                        <span className="material-symbols-outlined text-[20px]">cancel</span>
+                                                    </div>
+                                                    <span className="text-[10px] font-black text-red-500 bg-red-100 dark:bg-red-500/10 px-2 py-0.5 rounded-full">-2 units</span>
+                                                </div>
+                                                <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-1">Out of Stock</p>
+                                                <h3 className="text-3xl font-black text-slate-900 dark:text-white">5</h3>
+                                            </div>
+
+                                            <div className="p-8 rounded-[40px] bg-primary text-white shadow-2xl shadow-primary/30 relative overflow-hidden group">
+                                                <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform"></div>
+                                                <div className="flex items-center gap-4 mb-4 relative z-10">
+                                                    <div className="size-10 rounded-2xl bg-white/20 flex items-center justify-center text-white backdrop-blur-md">
+                                                        <span className="material-symbols-outlined text-[20px]">payments</span>
+                                                    </div>
+                                                    <span className="text-[10px] font-black text-white/80 bg-white/10 px-2 py-0.5 rounded-full border border-white/20">+12%</span>
+                                                </div>
+                                                <p className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-1 relative z-10">Total Inventory Value</p>
+                                                <h3 className="text-3xl font-black relative z-10">₹45,200 <span className="text-sm font-bold opacity-60 ml-1">K</span></h3>
+                                            </div>
                                         </div>
-                                    )}
+
+                                        {/* Redesigned Inventory Table */}
+                                        <div className="bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 rounded-[48px] shadow-sm overflow-hidden flex flex-col">
+                                            <div className="flex flex-col sm:flex-row justify-between items-center p-10 border-b border-slate-50 dark:border-white/5 gap-6">
+                                                <div className="flex items-center gap-6">
+                                                    <button className="flex items-center gap-2 px-5 py-2.5 bg-slate-50 dark:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-all">
+                                                        <span className="material-symbols-outlined text-[18px]">filter_alt</span>
+                                                        Filter by Category
+                                                    </button>
+                                                    <button className="flex items-center gap-2 px-5 py-2.5 bg-slate-50 dark:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-all">
+                                                        <span className="material-symbols-outlined text-[18px]">sort_by_alpha</span>
+                                                        Sort by Stock
+                                                    </button>
+                                                </div>
+                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Showing <span className="text-slate-900 dark:text-white">{indexOfFirstItem + 1} to {Math.min(indexOfLastItem, products.length)}</span> of {products.length} items</p>
+                                            </div>
+
+                                            <div className="overflow-x-auto">
+                                                <table className="w-full text-left border-collapse">
+                                                    <thead>
+                                                        <tr className="text-[9px] font-black text-slate-400 uppercase tracking-[2px] border-b border-slate-50 dark:border-white/5">
+                                                            <th className="px-10 py-6">Product</th>
+                                                            <th className="px-10 py-6">SKU</th>
+                                                            <th className="px-10 py-6">Category</th>
+                                                            <th className="px-10 py-6">Stock Level</th>
+                                                            <th className="px-10 py-6">Unit Price</th>
+                                                            <th className="px-10 py-6">Status</th>
+                                                            <th className="px-10 py-6 text-center"></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-slate-50 dark:divide-white/5">
+                                                        {currentProducts.map(product => {
+                                                            const stockPercentage = Math.min((product.stock / 20) * 100, 100);
+                                                            const prodCategory = categories.find(c => c._id === (product.categoryId?._id || product.categoryId));
+
+                                                            return (
+                                                                <tr key={product._id} className="hover:bg-slate-50/50 dark:hover:bg-white/5 transition-all group">
+                                                                    <td className="px-10 py-6">
+                                                                        <div className="flex items-center gap-4">
+                                                                            <div className="size-14 rounded-2xl bg-slate-100 dark:bg-white/5 overflow-hidden border border-slate-100 dark:border-white/10 group-hover:border-primary/30 transition-all flex items-center justify-center p-1">
+                                                                                {product.images?.[0] ? <img src={product.images[0]} className="size-full object-cover rounded-xl" /> : <span className="material-symbols-outlined text-slate-400">diamond</span>}
+                                                                            </div>
+                                                                            <p className="text-sm font-black text-slate-900 dark:text-white group-hover:text-primary transition-colors">{product.name}</p>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="px-10 py-6 text-[10px] font-bold text-slate-400 tracking-widest uppercase">RJ-PROD-{product._id.substring(product._id.length - 4).toUpperCase()}</td>
+                                                                    <td className="px-10 py-6">
+                                                                        <span className="px-3 py-1 bg-slate-50 dark:bg-white/5 text-slate-500 text-[9px] font-black uppercase tracking-[1px] rounded-lg border border-slate-100 dark:border-white/10">{prodCategory?.name || 'GENERIC'}</span>
+                                                                    </td>
+                                                                    <td className="px-10 py-6">
+                                                                        <div className="w-32 space-y-2">
+                                                                            <div className="flex justify-between items-center text-[9px] font-black uppercase italic tracking-widest text-emerald-500">
+                                                                                <span>{product.stock} units</span>
+                                                                            </div>
+                                                                            <div className="h-1.5 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                                                                                <div className={`h-full transition-all duration-1000 ${product.stock > 10 ? 'bg-emerald-500' : product.stock > 0 ? 'bg-orange-500' : 'bg-red-500'}`} style={{ width: `${stockPercentage}%` }}></div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="px-10 py-6 text-sm font-black text-slate-900 dark:text-white">₹{product.price?.toLocaleString()}</td>
+                                                                    <td className="px-10 py-6">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <div className={`size-1.5 rounded-full ${product.stock > 0 ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></div>
+                                                                            <span className={`text-[9px] font-black uppercase tracking-widest ${product.stock > 0 ? 'text-emerald-500' : 'text-red-500'}`}>{product.stock > 0 ? 'Active' : 'Out of Stock'}</span>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td className="px-10 py-6 text-center">
+                                                                        <button onClick={() => openEditProduct(product)} className="p-2 text-slate-400 hover:text-primary transition-all">
+                                                                            <span className="material-symbols-outlined text-[20px]">more_horiz</span>
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            {/* Pagination Implementation */}
+                                            <div className="flex items-center justify-between p-10 bg-slate-50/30 dark:bg-white/[0.02]">
+                                                <button onClick={() => setInventoryCurrentPage(p => Math.max(1, p - 1))} disabled={inventoryCurrentPage === 1} className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary disabled:opacity-20 transition-all cursor-pointer">
+                                                    <span className="material-symbols-outlined text-[18px]">west</span>
+                                                    Previous
+                                                </button>
+                                                <div className="flex items-center gap-3">
+                                                    {[...Array(totalPages)].map((_, i) => (
+                                                        <button key={i} onClick={() => setInventoryCurrentPage(i + 1)} className={`size-10 rounded-2xl text-xs font-black transition-all ${inventoryCurrentPage === i + 1 ? 'bg-primary text-white shadow-xl shadow-primary/30' : 'bg-white dark:bg-white/5 text-slate-400 hover:bg-slate-50 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white'}`}>
+                                                            {i + 1}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <button onClick={() => setInventoryCurrentPage(p => Math.min(totalPages, p + 1))} disabled={inventoryCurrentPage === totalPages} className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary disabled:opacity-20 transition-all cursor-pointer">
+                                                    Next
+                                                    <span className="material-symbols-outlined text-[18px]">east</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+
+                            {activeTab === 'reports' && (
+                                <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+                                    {/* Reports Header */}
+                                    <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
+                                        <div>
+                                            <h1 className="text-4xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">Intelligence & Diagnostics</h1>
+                                            <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">Real-time analytical breakdown of Radhe Jewels global performance.</p>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                            <div className="flex bg-slate-100 dark:bg-white/5 p-1 rounded-2xl border border-slate-200 dark:border-white/10">
+                                                <button className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-white dark:bg-obsidian text-primary shadow-lg shadow-primary/5 transition-all">24 Hours</button>
+                                                <button className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-white transition-all">7 Days</button>
+                                                <button className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 dark:hover:text-white transition-all">30 Days</button>
+                                            </div>
+                                            <button className="size-12 bg-primary text-white rounded-[20px] flex items-center justify-center shadow-2xl shadow-primary/30 hover:scale-110 active:scale-95 transition-all">
+                                                <span className="material-symbols-outlined text-[24px]">download</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Top Analytics Cards */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                        {/* Market Dominance Chart Mockup */}
+                                        <div className="p-10 rounded-[48px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm relative overflow-hidden group">
+                                            <div className="flex justify-between items-start mb-10">
+                                                <div>
+                                                    <p className="text-[10px] font-black text-primary uppercase tracking-[3px] mb-2">Revenue Velocity</p>
+                                                    <h3 className="text-3xl font-black text-slate-900 dark:text-white">Market Dominance</h3>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-2xl font-black text-emerald-500">+12.4%</p>
+                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">VS Last Period</p>
+                                                </div>
+                                            </div>
+
+                                            {/* SVG Chart Visualization */}
+                                            <div className="h-48 flex items-end gap-3 mb-6">
+                                                {[45, 60, 40, 85, 55, 75, 90, 65, 80, 50, 70, 95].map((h, i) => (
+                                                    <div key={i} className="flex-1 flex flex-col items-center group/bar">
+                                                        <div
+                                                            className={`w-full rounded-t-xl transition-all duration-1000 ${i === 6 ? 'bg-primary shadow-xl shadow-primary/30 h-[90%]' : 'bg-slate-100 dark:bg-white/5 h-[' + h + '%] group-hover/bar:bg-primary/20'}`}
+                                                            style={{ height: `${h}%` }}
+                                                        ></div>
+                                                        <span className="text-[8px] font-black text-slate-400 mt-4 opacity-0 group-hover/bar:opacity-100 transition-opacity uppercase tracking-widest">H{i + 1}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            <div className="flex justify-between items-center pt-8 border-t border-slate-50 dark:border-white/5">
+                                                <div className="flex gap-8">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="size-2 rounded-full bg-primary"></div>
+                                                        <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Revenue</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="size-2 rounded-full bg-slate-200 dark:bg-white/10"></div>
+                                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Target</span>
+                                                    </div>
+                                                </div>
+                                                <button className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline cursor-pointer">Deep Analysis</button>
+                                            </div>
+                                        </div>
+
+                                        {/* Category Performance Grid */}
+                                        <div className="p-10 rounded-[48px] bg-slate-900 border border-white/5 text-white relative overflow-hidden group">
+                                            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+                                            <div className="mb-8">
+                                                <p className="text-[10px] font-black text-primary uppercase tracking-[3px] mb-2">Inventory Intelligence</p>
+                                                <h3 className="text-3xl font-black">Category Performance</h3>
+                                            </div>
+
+                                            <div className="space-y-6">
+                                                {[
+                                                    { name: 'Diamond Rings', share: 45, val: '₹12.4M', trend: 'up' },
+                                                    { name: 'Gold Necklaces', share: 28, val: '₹8.2M', trend: 'up' },
+                                                    { name: 'Bridal Sets', share: 15, val: '₹4.1M', trend: 'down' },
+                                                    { name: 'Bangles & Bracelets', share: 12, val: '₹3.6M', trend: 'up' }
+                                                ].map((cat, i) => (
+                                                    <div key={i} className="group/row cursor-pointer">
+                                                        <div className="flex justify-between items-center mb-2">
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="text-xs font-black uppercase tracking-widest group-hover/row:text-primary transition-colors">{cat.name}</span>
+                                                                <span className={`material-symbols-outlined text-sm ${cat.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                                                    {cat.trend === 'up' ? 'trending_up' : 'trending_down'}
+                                                                </span>
+                                                            </div>
+                                                            <span className="text-xs font-black font-mono">{cat.val}</span>
+                                                        </div>
+                                                        <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                                            <div
+                                                                className="h-full bg-primary rounded-full group-hover/row:brightness-125 transition-all duration-1000"
+                                                                style={{ width: `${cat.share}%` }}
+                                                            ></div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Performance Metrics Grid */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        {[
+                                            { label: 'Conversion Rate', value: '4.82%', icon: 'bolt', trend: '+0.5%', color: 'primary' },
+                                            { label: 'Avg. Order Value', value: '₹42,500', icon: 'payments', trend: '+12%', color: 'emerald' },
+                                            { label: 'Client Retention', value: '78.4%', icon: 'verified_user', trend: '-2.1%', color: 'blue' },
+                                            { label: 'Digital Traffic', value: '245k', icon: 'ads_click', trend: '+15%', color: 'rose' }
+                                        ].map((metric, i) => (
+                                            <div key={i} className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all group relative overflow-hidden">
+                                                <div className={`size-12 rounded-[20px] bg-${metric.color === 'primary' ? 'primary' : metric.color}-500/10 flex items-center justify-center text-${metric.color === 'primary' ? 'primary' : metric.color}-500 mb-6 group-hover:bg-primary group-hover:text-white transition-all`}>
+                                                    <span className="material-symbols-outlined text-2xl">{metric.icon}</span>
+                                                </div>
+                                                <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-1">{metric.value}</h3>
+                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">{metric.label}</p>
+                                                <div className="flex items-center gap-2">
+                                                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${metric.trend.startsWith('+') ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'}`}>
+                                                        {metric.trend}
+                                                    </span>
+                                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Growth Index</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Actionable Intelligence Widgets */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                        <div className="lg:col-span-2 p-10 rounded-[48px] bg-gradient-to-br from-indigo-600 to-indigo-900 text-white relative overflow-hidden group shadow-2xl shadow-indigo-500/20">
+                                            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl opacity-50"></div>
+                                            <div className="relative z-10">
+                                                <div className="flex items-center gap-3 mb-6">
+                                                    <div className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-[2px]">AI Suggestion</div>
+                                                    <div className="px-3 py-1 bg-emerald-500/40 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-[2px]">Optimization Active</div>
+                                                </div>
+                                                <h3 className="text-3xl font-black mb-4">Re-Stock Intelligence: Bridal Gold Collection</h3>
+                                                <p className="text-base font-medium opacity-80 max-w-xl leading-relaxed">Based on predictive analysis for the upcoming wedding season (Nov-Dec), increasing inventory of "Antique Jhumkas" and "Meenakari Sets" by 25% is recommended to meet projected demand velocity.</p>
+                                                <button className="mt-8 px-8 py-4 bg-white text-indigo-900 rounded-[20px] text-[10px] font-black uppercase tracking-[3px] hover:scale-105 active:scale-95 transition-all shadow-xl">Execute Strategy</button>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-10 rounded-[48px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm flex flex-col justify-between">
+                                            <div>
+                                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[3px] mb-4">Risk Monitoring</p>
+                                                <h3 className="text-2xl font-black text-slate-900 dark:text-white leading-tight">Elite Customer Churn Index</h3>
+                                            </div>
+
+                                            <div className="relative size-40 mx-auto my-6 flex items-center justify-center">
+                                                <svg className="size-full transform -rotate-90">
+                                                    <circle cx="80" cy="80" r="70" className="stroke-slate-100 dark:stroke-white/5 fill-none" strokeWidth="12" />
+                                                    <circle cx="80" cy="80" r="70" className="stroke-primary fill-none transition-all duration-1000" strokeWidth="12" strokeDasharray="440" strokeDashoffset="400" strokeLinecap="round" />
+                                                </svg>
+                                                <div className="absolute text-center">
+                                                    <p className="text-3xl font-black text-slate-900 dark:text-white">Low</p>
+                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Risk Level</p>
+                                                </div>
+                                            </div>
+
+                                            <p className="text-xs font-bold text-center text-slate-400 italic">"Client engagement metrics are at their 12-month peak."</p>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
 
@@ -647,58 +935,120 @@ export default function AdminDashboard() {
                 </div>
             )}
 
-            {/* Product Modal */}
+            {/* Product Modal (Image 3 Side-by-Side) */}
             {showProductModal && (
-                <div className="fixed inset-0 bg-background-dark/80 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-sm">
-                    <div className="bg-white dark:bg-obsidian border border-slate-200 dark:border-white/10 rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
-                        <h3 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">{editProductId ? 'Edit Product' : 'New Product'}</h3>
-                        <form onSubmit={handleProductSubmit} className="space-y-4">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Name</label>
-                                    <input required type="text" value={productForm.name} onChange={e => setProductForm({ ...productForm, name: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary text-slate-900 dark:text-white" />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Category</label>
-                                    <select required value={productForm.categoryId} onChange={e => setProductForm({ ...productForm, categoryId: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary text-slate-900 dark:text-white">
-                                        <option value="">Select a category</option>
-                                        {categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Price</label>
-                                    <input required type="number" step="0.01" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary text-slate-900 dark:text-white" />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Stock</label>
-                                    <input required type="number" value={productForm.stock} onChange={e => setProductForm({ ...productForm, stock: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary text-slate-900 dark:text-white" />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Weight (g)</label>
-                                    <input required type="number" step="0.1" value={productForm.weight} onChange={e => setProductForm({ ...productForm, weight: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary text-slate-900 dark:text-white" />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Metal Type</label>
-                                    <input required type="text" value={productForm.metalType} onChange={e => setProductForm({ ...productForm, metalType: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary text-slate-900 dark:text-white" placeholder="e.g. 18kt Rose Gold" />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Purity</label>
-                                    <input required type="text" value={productForm.purity} onChange={e => setProductForm({ ...productForm, purity: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary text-slate-900 dark:text-white" placeholder="e.g. VVS1" />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Image URL</label>
-                                    <input type="text" value={productForm.imageUrl} onChange={e => setProductForm({ ...productForm, imageUrl: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary text-slate-900 dark:text-white" placeholder="/images/ring.png" />
-                                </div>
+                <div className="fixed inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-4 backdrop-blur-md overflow-y-auto">
+                    <div className="bg-white dark:bg-obsidian border border-white/10 rounded-[48px] max-w-5xl w-full shadow-2xl overflow-hidden flex flex-col lg:flex-row animate-in zoom-in-95 duration-500 my-8">
+                        {/* Left Side: Product Visuals */}
+                        <div className="lg:w-2/5 bg-slate-50 dark:bg-white/[0.03] p-12 border-r border-slate-100 dark:border-white/5 flex flex-col gap-8">
+                            <div className="flex justify-between items-center">
+                                <h3 className="text-2xl font-black text-slate-900 dark:text-white">Product Gallery</h3>
+                                <button onClick={() => setShowProductModal(false)} className="size-10 rounded-full border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all cursor-pointer">
+                                    <span className="material-symbols-outlined">close</span>
+                                </button>
                             </div>
-                            <div>
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1 block">Description</label>
-                                <textarea required value={productForm.description} onChange={e => setProductForm({ ...productForm, description: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary text-slate-900 dark:text-white" rows="2"></textarea>
+
+                            <div className="aspect-square rounded-[32px] bg-white dark:bg-obsidian border-2 border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 group hover:border-primary transition-all cursor-pointer relative overflow-hidden">
+                                {productForm.imageUrl || (productForm.images && productForm.images[0]) ? (
+                                    <img src={productForm.imageUrl || productForm.images[0]} className="size-full object-contain p-4" />
+                                ) : (
+                                    <>
+                                        <div className="size-16 rounded-3xl bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                            <span className="material-symbols-outlined text-[32px]">cloud_upload</span>
+                                        </div>
+                                        <p className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-widest">Upload Master Asset</p>
+                                        <p className="text-[10px] text-slate-400 mt-2 font-bold">PNG or JPEG • Max 5MB</p>
+                                    </>
+                                )}
                             </div>
-                            <div className="flex gap-3 justify-end mt-6">
-                                <button type="button" onClick={() => setShowProductModal(false)} className="px-4 py-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer">Cancel</button>
-                                <button type="submit" className="px-4 py-2 text-sm font-bold bg-primary text-white shadow-lg shadow-primary/30 rounded-xl hover:bg-primary/90 transition-colors cursor-pointer">{editProductId ? 'Update' : 'Create'}</button>
+
+                            <div className="grid grid-cols-3 gap-4">
+                                {[1, 2, 3].map(i => (
+                                    <div key={i} className="aspect-square rounded-2xl bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 flex items-center justify-center text-slate-300 hover:border-primary transition-all cursor-pointer">
+                                        <span className="material-symbols-outlined">add</span>
+                                    </div>
+                                ))}
                             </div>
-                        </form>
+
+                            <div className="mt-auto p-6 bg-primary/5 rounded-3xl border border-primary/10">
+                                <p className="text-[10px] font-black text-primary uppercase tracking-[2px] mb-2 text-center">AI Optimization</p>
+                                <p className="text-[10px] text-slate-500 font-bold text-center leading-relaxed italic">Background removal and color correction will be applied automatically upon upload.</p>
+                            </div>
+                        </div>
+
+                        {/* Right Side: Specifications */}
+                        <div className="lg:w-3/5 p-12 overflow-y-auto max-h-[85vh]">
+                            <div className="mb-10">
+                                <p className="text-[11px] font-black text-primary uppercase tracking-[3px] mb-2">{editProductId ? 'Edition Mode' : 'Product Registry'}</p>
+                                <h1 className="text-4xl font-black text-slate-900 dark:text-white">Design Details</h1>
+                            </div>
+
+                            <form onSubmit={handleProductSubmit} className="space-y-8">
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div className="col-span-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Product Identity</label>
+                                        <input required type="text" placeholder="e.g. Victorian Diamond Solitaire" value={productForm.name} onChange={e => setProductForm({ ...productForm, name: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-sm" />
+                                    </div>
+
+                                    <div>
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Collection</label>
+                                        <select required value={productForm.categoryId} onChange={e => setProductForm({ ...productForm, categoryId: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-sm">
+                                            <option value="">Select Category</option>
+                                            {categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Market Valuation (₹)</label>
+                                        <input required type="number" step="0.01" placeholder="2,50,000" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-sm" />
+                                    </div>
+
+                                    <div className="col-span-2 grid grid-cols-3 gap-4">
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block text-center">Metal</label>
+                                            <input required type="text" placeholder="18K Gold" value={productForm.metalType} onChange={e => setProductForm({ ...productForm, metalType: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-3 py-4 text-xs font-bold text-center outline-none focus:border-primary shadow-sm" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block text-center">Purity</label>
+                                            <input required type="text" placeholder="VVS1" value={productForm.purity} onChange={e => setProductForm({ ...productForm, purity: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-3 py-4 text-xs font-bold text-center outline-none focus:border-primary shadow-sm" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block text-center">Weight (g)</label>
+                                            <input required type="number" step="0.1" placeholder="4.5" value={productForm.weight} onChange={e => setProductForm({ ...productForm, weight: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-3 py-4 text-xs font-bold text-center outline-none focus:border-primary shadow-sm" />
+                                        </div>
+                                    </div>
+
+                                    <div className="col-span-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Stock Allocation</label>
+                                        <div className="flex items-center gap-6 p-6 bg-slate-50 dark:bg-white/5 rounded-[32px] border border-slate-100 dark:border-white/10 shadow-sm">
+                                            <div className="flex-1">
+                                                <input required type="range" min="0" max="100" value={productForm.stock} onChange={e => setProductForm({ ...productForm, stock: e.target.value })} className="w-full accent-primary h-1.5 bg-slate-200 rounded-full" />
+                                            </div>
+                                            <div className="px-6 py-2 bg-white dark:bg-obsidian border border-slate-100 dark:border-white/10 rounded-xl">
+                                                <span className="text-lg font-black text-primary">{productForm.stock || 0}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="col-span-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Product Narrative</label>
+                                        <textarea required rows="3" placeholder="Describe the artisan craft and story behind this piece..." value={productForm.description} onChange={e => setProductForm({ ...productForm, description: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-3xl px-6 py-5 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all resize-none shadow-sm"></textarea>
+                                    </div>
+
+                                    <div className="col-span-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Image URL (Primary)</label>
+                                        <input type="text" placeholder="/images/ring.png" value={productForm.imageUrl} onChange={e => setProductForm({ ...productForm, imageUrl: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:border-primary transition-all shadow-sm" />
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-4 pt-10">
+                                    <button type="button" onClick={() => setShowProductModal(false)} className="px-10 py-5 rounded-3xl text-sm font-black text-slate-400 uppercase tracking-widest hover:text-red-500 transition-all cursor-pointer">Discard</button>
+                                    <button type="submit" className="flex-1 bg-primary text-white py-5 rounded-3xl text-sm font-black uppercase tracking-[3px] shadow-2xl shadow-primary/30 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer">
+                                        {editProductId ? 'Commit Design' : 'Authorize Publication'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             )}

@@ -1,0 +1,335 @@
+import React, { useState } from 'react';
+
+export default function AdminCustomerManagement({ customers, loading }) {
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 8;
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [newUser, setNewUser] = useState({ firstName: '', lastName: '', email: '', role: '' });
+
+    if (loading) {
+        return (
+            <div className="flex flex-col items-center justify-center p-20 gap-4">
+                <div className="size-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                <p className="text-primary font-black uppercase tracking-widest text-xs">Syncing Client Vault...</p>
+            </div>
+        );
+    }
+
+    const safeCustomers = (customers && customers.length > 0) ? customers : [
+        { _id: 'DUMMY1', name: 'Aarav Patel', email: 'aarav@example.com', phone: '+91 98765 43210', createdAt: new Date(), role: 'client' },
+        { _id: 'DUMMY2', name: 'Sanya Mirza', email: 'sanya@example.com', phone: '+91 98765 43211', createdAt: new Date(), role: 'client' },
+        { _id: 'DUMMY3', name: 'Vikram Rao', email: 'vikram@example.com', phone: '+91 98765 43212', createdAt: new Date(), role: 'client' },
+        { _id: 'DUMMY4', name: 'Maya Joshi', email: 'maya@example.com', phone: '+91 98765 43213', createdAt: new Date(), role: 'client' },
+        { _id: 'DUMMY5', name: 'Neil Kumar', email: 'neil@example.com', phone: '+91 98765 43214', createdAt: new Date(), role: 'client' }
+    ];
+
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentCustomers = safeCustomers.slice(indexOfFirstItem, indexOfLastItem);
+    const totalPages = Math.ceil(safeCustomers.length / itemsPerPage);
+
+    const stats = [
+        { label: 'Verified Profiles', value: customers.length, icon: 'shield_person', progress: 94, color: 'primary' },
+        { label: 'Acquisition Rate', value: '+18.4%', icon: 'trending_up', progress: 62, color: 'emerald' },
+        { label: 'Elite Members', value: '124', icon: 'diamond', progress: 15, color: 'blue' },
+        { label: 'Churn Probability', value: '1.2%', icon: 'waves', progress: 8, color: 'rose' },
+    ];
+
+    return (
+        <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {/* Header Section */}
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8">
+                <div>
+                    <h1 className="text-4xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">Client Intelligence</h1>
+                    <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">Curation and behavioral analysis of the Radhe Jewels elite base.</p>
+                </div>
+                <div className="flex items-center gap-4">
+                    <button className="flex items-center gap-3 px-8 py-4 bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 rounded-[24px] text-[10px] font-black uppercase tracking-[2px] text-slate-600 dark:text-slate-300 hover:shadow-xl transition-all cursor-pointer group">
+                        <span className="material-symbols-outlined text-[20px] group-hover:rotate-12 transition-transform">database</span>
+                        Export CRM
+                    </button>
+                    <button 
+                        onClick={() => setShowAddModal(true)}
+                        className="flex items-center gap-3 px-8 py-4 bg-primary text-white rounded-[24px] text-[10px] font-black uppercase tracking-[2px] shadow-2xl shadow-primary/30 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                    >
+                        <span className="material-symbols-outlined text-[20px]">person_add</span>
+                        Add New User
+                    </button>
+                </div>
+            </div>
+
+            {/* Premium Stats Grid (Image 5 Style) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {stats.map((stat, i) => (
+                    <div key={i} className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all group relative overflow-hidden">
+                        <div className={`absolute top-0 right-0 w-24 h-24 bg-${stat.color === 'primary' ? 'primary' : stat.color}-500/5 rounded-bl-[80px] -mr-8 -mt-8`}></div>
+
+                        <div className="flex justify-between items-start mb-6 relative z-10">
+                            <div className={`size-12 rounded-[20px] bg-${stat.color === 'primary' ? 'primary' : stat.color}-500/10 flex items-center justify-center text-${stat.color === 'primary' ? 'primary' : stat.color}-500 group-hover:bg-primary group-hover:text-white transition-all`}>
+                                <span className="material-symbols-outlined text-2xl">{stat.icon}</span>
+                            </div>
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Status: OK</span>
+                        </div>
+
+                        <h3 className="text-3xl font-black text-slate-900 dark:text-white mb-1">{stat.value}</h3>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6">{stat.label}</p>
+
+                        <div className="space-y-2">
+                            <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <span>Index</span>
+                                <span className={stat.progress < 20 ? 'text-primary' : 'text-emerald-500'}>{stat.progress}%</span>
+                            </div>
+                            <div className="h-1.5 w-full bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
+                                <div
+                                    className={`h-full bg-${stat.color === 'primary' ? 'primary' : stat.color}-500 rounded-full transition-all duration-1000`}
+                                    style={{ width: `${stat.progress}%` }}
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Portfolio Table Section */}
+            <div className="bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 rounded-[48px] shadow-sm overflow-hidden flex flex-col">
+                <div className="p-10 border-b border-slate-50 dark:border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div>
+                        <h2 className="text-2xl font-black text-slate-900 dark:text-white">Client Portfolio</h2>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Verified Acquisition Records</p>
+                    </div>
+                    <div className="flex gap-4 w-full md:w-auto">
+                        <div className="relative flex-1 md:w-80">
+                            <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+                            <input type="text" placeholder="Search by UID, Name or Email..." className="w-full pl-14 pr-6 py-4 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-[13px] font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white" />
+                        </div>
+                        <button className="size-14 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-slate-400 flex items-center justify-center hover:text-primary transition-all shadow-sm">
+                            <span className="material-symbols-outlined">filter_alt</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="text-[10px] font-black text-slate-400 uppercase tracking-[3px] border-b border-slate-50 dark:border-white/5 bg-slate-50/30 dark:bg-white/[0.01]">
+                                <th className="px-10 py-6">Client Profile</th>
+                                <th className="px-10 py-6">Intelligence Details</th>
+                                <th className="px-10 py-6">Registry Date</th>
+                                <th className="px-10 py-6 text-center">Membership Tier</th>
+                                <th className="px-10 py-6 text-center">Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-50 dark:divide-white/5">
+                            {currentCustomers.map(customer => {
+                                const userName = customer.name || 'Anonymous Client';
+                                const initials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                                const colorIndex = userName.length % 5;
+                                const colors = [
+                                    'bg-blue-500/10 text-blue-500',
+                                    'bg-emerald-500/10 text-emerald-500',
+                                    'bg-amber-500/10 text-amber-500',
+                                    'bg-purple-500/10 text-purple-500',
+                                    'bg-rose-500/10 text-rose-500'
+                                ];
+
+                                return (
+                                    <tr key={customer._id} className="hover:bg-slate-50/50 dark:hover:bg-white/[0.02] transition-colors group">
+                                        <td className="px-10 py-7">
+                                            <div className="flex items-center gap-5">
+                                                <div className={`size-12 rounded-[20px] flex items-center justify-center text-[11px] font-black border-2 border-white dark:border-obsidian shadow-sm group-hover:scale-110 transition-transform ${colors[colorIndex]}`}>
+                                                    {initials}
+                                                </div>
+                                                <div className="flex flex-col gap-0.5">
+                                                    <p className="text-[15px] font-black text-slate-900 dark:text-white group-hover:text-primary transition-colors">{userName}</p>
+                                                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">UID: {customer._id.substring(customer._id.length - 8).toUpperCase()}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-10 py-7">
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="material-symbols-outlined text-[14px] text-slate-300">mail</span>
+                                                    <p className="text-[13px] font-bold text-slate-600 dark:text-slate-300">{customer.email}</p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="material-symbols-outlined text-[14px] text-slate-300">call</span>
+                                                    <p className="text-[11px] font-medium text-slate-400">{customer.phone || 'Private Record'}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-10 py-7">
+                                            <p className="text-[12px] font-black text-slate-900 dark:text-white tracking-[1px]">
+                                                {new Date(customer.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                            </p>
+                                        </td>
+                                        <td className="px-10 py-7 text-center">
+                                            <span className={`text-[9px] font-black uppercase tracking-[2px] px-4 py-2 rounded-xl border ${customer.role === 'admin' ? 'text-primary bg-primary/10 border-primary/20' : 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20'}`}>
+                                                {customer.role === 'admin' ? 'ELITE ADMIN' : 'VERIFIED CLIENT'}
+                                            </span>
+                                        </td>
+                                        <td className="px-10 py-7 text-center">
+                                            <button className="size-11 inline-flex items-center justify-center rounded-xl bg-slate-50 dark:bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all group/btn shadow-sm">
+                                                <span className="material-symbols-outlined text-[20px] group-hover/btn:rotate-90 transition-transform">settings</span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Refined Pagination Footer */}
+                <div className="p-10 bg-slate-50/50 dark:bg-white/[0.01] flex flex-col sm:flex-row items-center justify-between gap-8 border-t border-slate-50 dark:border-white/5">
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[2px]">
+                        Client Vault Density: <span className="text-slate-900 dark:text-white">{safeCustomers.length} Profiles</span> Active
+                    </p>
+                    <div className="flex items-center gap-3">
+                        <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} className="size-12 rounded-[20px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-primary disabled:opacity-30 transition-all cursor-pointer shadow-sm">
+                            <span className="material-symbols-outlined">west</span>
+                        </button>
+                        <div className="flex items-center gap-2 px-3">
+                            {[...Array(totalPages)].map((_, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => setCurrentPage(i + 1)}
+                                    className={`size-12 rounded-[20px] text-xs font-black transition-all ${currentPage === i + 1 ? 'bg-primary text-white shadow-xl shadow-primary/30' : 'text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                                >
+                                    {(i + 1).toString().padStart(2, '0')}
+                                </button>
+                            ))}
+                        </div>
+                        <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className="size-12 rounded-[20px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-primary disabled:opacity-30 transition-all cursor-pointer shadow-sm">
+                            <span className="material-symbols-outlined">east</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Loyalty Analytics Widget Area */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="p-10 rounded-[48px] bg-gradient-to-br from-indigo-600 to-indigo-800 text-white relative overflow-hidden group shadow-2xl shadow-indigo-500/20">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+                    <div className="relative z-10 flex justify-between items-center">
+                        <div className="space-y-4">
+                            <p className="text-[10px] font-black uppercase tracking-[3px] opacity-80">Retention Diagnostics</p>
+                            <h3 className="text-3xl font-black">92% Satisfaction Index</h3>
+                            <p className="text-sm font-medium opacity-70 max-w-sm">Elite client feedback across all digital and physical touchpoints remains extremely high this quarter.</p>
+                        </div>
+                        <div className="size-24 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span className="material-symbols-outlined text-[48px]">sentiment_very_satisfied</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="p-10 rounded-[48px] bg-slate-900 border border-white/5 text-white relative overflow-hidden group">
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/20 rounded-full -ml-32 -mb-32 blur-3xl"></div>
+                    <div className="relative z-10 flex justify-between items-center">
+                        <div className="space-y-4">
+                            <p className="text-[10px] font-black uppercase tracking-[3px] opacity-60">Client Growth</p>
+                            <h3 className="text-3xl font-black">New Tier Analysis</h3>
+                            <p className="text-sm font-medium opacity-50 max-w-sm">Strategic onboarding of HNI profiles from emerging global markets is exceeding growth projections.</p>
+                        </div>
+                        <div className="size-24 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:rotate-12 transition-transform">
+                            <span className="material-symbols-outlined text-[48px]">analytics</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/* Add New User Modal (Image 1 Style) */}
+            {showAddModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+                    <div className="bg-white dark:bg-obsidian w-full max-w-xl rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/10">
+                        <div className="p-10 relative">
+                            <button 
+                                onClick={() => setShowAddModal(false)}
+                                className="absolute top-8 right-8 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+                            >
+                                <span className="material-symbols-outlined">close</span>
+                            </button>
+
+                            <div className="flex flex-col items-center text-center mb-10">
+                                <div className="size-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-6 shadow-inner border border-primary/20">
+                                    <span className="material-symbols-outlined text-[32px]">person_add</span>
+                                </div>
+                                <h2 className="text-3xl font-black text-slate-900 dark:text-white leading-tight">Add New User</h2>
+                                <p className="text-slate-500 dark:text-slate-400 font-medium mt-2">Create a new account and assign a specific role.</p>
+                            </div>
+
+                            <div className="space-y-6">
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">First Name</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="e.g. Aurelia" 
+                                            className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
+                                            value={newUser.firstName}
+                                            onChange={(e) => setNewUser({...newUser, firstName: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="e.g. Sterling" 
+                                            className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
+                                            value={newUser.lastName}
+                                            onChange={(e) => setNewUser({...newUser, lastName: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                                    <input 
+                                        type="email" 
+                                        placeholder="email@theatelier.com" 
+                                        className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
+                                        value={newUser.email}
+                                        onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">User Role</label>
+                                    <div className="relative">
+                                        <select 
+                                            className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white appearance-none"
+                                            value={newUser.role}
+                                            onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+                                        >
+                                            <option value="" disabled>Select a role...</option>
+                                            <option value="admin">Admin</option>
+                                            <option value="curator">Curator</option>
+                                            <option value="client">Verified Client</option>
+                                        </select>
+                                        <span className="material-symbols-outlined absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">unfold_more</span>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-end gap-6 pt-6">
+                                    <button 
+                                        onClick={() => setShowAddModal(false)}
+                                        className="text-xs font-black text-slate-400 hover:text-slate-900 dark:hover:text-white uppercase tracking-widest transition-colors cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button 
+                                        onClick={() => {
+                                            console.log('Creating user:', newUser);
+                                            setShowAddModal(false);
+                                        }}
+                                        className="px-10 py-4 bg-primary text-white rounded-full text-xs font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                                    >
+                                        Create User
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

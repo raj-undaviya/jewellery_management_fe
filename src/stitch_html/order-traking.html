@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ec5b13",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221610",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Public Sans', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .active-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100">
+    <div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+        <!-- Top Navigation Bar -->
+        <header
+            class="flex items-center justify-between whitespace-nowrap border-b border-primary/20 bg-background-light dark:bg-background-dark px-6 md:px-10 py-3 sticky top-0 z-50">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-3 text-primary">
+                    <div class="size-8 flex items-center justify-center bg-primary/10 rounded-lg">
+                        <span class="material-symbols-outlined text-primary">diamond</span>
+                    </div>
+                    <h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight">
+                        Tanishq Admin</h2>
+                </div>
+                <label class="hidden md:flex flex-col min-w-40 h-10 max-w-64">
+                    <div
+                        class="flex w-full flex-1 items-stretch rounded-xl h-full bg-slate-200/50 dark:bg-white/5 border border-primary/10">
+                        <div class="text-primary/60 flex items-center justify-center pl-4">
+                            <span class="material-symbols-outlined text-xl">search</span>
+                        </div>
+                        <input
+                            class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent focus:ring-0 text-sm placeholder:text-slate-500"
+                            placeholder="Search orders..." value="" />
+                    </div>
+                </label>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex gap-2">
+                    <button
+                        class="flex items-center justify-center rounded-xl size-10 bg-slate-200/50 dark:bg-white/5 text-primary hover:bg-primary/10 transition-colors">
+                        <span class="material-symbols-outlined">notifications</span>
+                    </button>
+                    <button
+                        class="flex items-center justify-center rounded-xl size-10 bg-slate-200/50 dark:bg-white/5 text-primary hover:bg-primary/10 transition-colors">
+                        <span class="material-symbols-outlined">settings</span>
+                    </button>
+                </div>
+                <div class="h-10 w-10 rounded-full border-2 border-primary/30 overflow-hidden">
+                    <img class="h-full w-full object-cover" data-alt="Admin user profile avatar"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0B6Pzl9erenkzmD6V3ffO9vMpqzzZTPtoj1owIC_0TqdzzWyJmep343P8ajsWuVTGAcORzXr96acxxihuMCLW8oEaRFsazqCWcsGWtVKFv9zrXUgv63aMxaei0bBYZah4Cuo42Us-TKzYnpSNHECnq_G_Q-Lg9S0wnN20UWUtN3rqPVEjNvMcy2sAyEcFjbn9HFII_KUA2nczpc9hvr_FhIgyL7VEN66vf-UPpKtoG7NCyeNTzu3YoMI1XOLMyYL0DdJRbtibnAe3" />
+                </div>
+            </div>
+        </header>
+        <div class="flex flex-1">
+            <!-- Sidebar Navigation -->
+            <aside
+                class="hidden lg:flex w-64 flex-col border-r border-primary/10 bg-background-light dark:bg-background-dark p-4 gap-4">
+                <div class="flex flex-col gap-1">
+                    <p class="px-3 text-xs font-semibold text-primary/60 uppercase tracking-wider mb-2">Main Menu</p>
+                    <a class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary/10 text-slate-600 dark:text-slate-400"
+                        href="#">
+                        <span class="material-symbols-outlined">dashboard</span>
+                        <span class="text-sm font-medium">Dashboard</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary/10 text-slate-600 dark:text-slate-400"
+                        href="#">
+                        <span class="material-symbols-outlined">inventory_2</span>
+                        <span class="text-sm font-medium">Inventory</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 rounded-xl bg-primary text-white" href="#">
+                        <span class="material-symbols-outlined active-fill">shopping_bag</span>
+                        <span class="text-sm font-medium">Orders</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary/10 text-slate-600 dark:text-slate-400"
+                        href="#">
+                        <span class="material-symbols-outlined">group</span>
+                        <span class="text-sm font-medium">Customers</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-primary/10 text-slate-600 dark:text-slate-400"
+                        href="#">
+                        <span class="material-symbols-outlined">analytics</span>
+                        <span class="text-sm font-medium">Analytics</span>
+                    </a>
+                </div>
+                <div class="mt-auto p-4 bg-primary/5 rounded-xl border border-primary/10">
+                    <p class="text-xs font-bold text-primary">Need Help?</p>
+                    <p class="text-[10px] text-slate-500 mt-1">Contact your account manager for priority support.</p>
+                </div>
+            </aside>
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto px-6 py-6 md:px-10">
+                <!-- Breadcrumbs -->
+                <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-6">
+                    <a class="hover:text-primary" href="#">Dashboard</a>
+                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                    <a class="hover:text-primary" href="#">Orders</a>
+                    <span class="material-symbols-outlined text-xs">chevron_right</span>
+                    <span class="text-primary font-medium">#TK982734</span>
+                </nav>
+                <!-- Page Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-3">
+                            <h1
+                                class="text-3xl md:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                                Order #TK982734</h1>
+                            <span
+                                class="px-3 py-1 bg-green-500/10 text-green-500 text-xs font-bold rounded-full border border-green-500/20">SHIPPED</span>
+                        </div>
+                        <p class="text-slate-500 dark:text-slate-400">Customer: <span
+                                class="text-slate-900 dark:text-slate-100 font-semibold">Rajesh Kumar</span> | Placed on
+                            Oct 24, 2023, 10:45 AM</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button
+                            class="flex items-center justify-center gap-2 rounded-xl px-4 py-2 bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-primary/20 transition-all">
+                            <span class="material-symbols-outlined text-sm">print</span>
+                            Print Invoice
+                        </button>
+                        <button
+                            class="flex items-center justify-center gap-2 rounded-xl px-4 py-2 bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all">
+                            <span class="material-symbols-outlined text-sm">local_shipping</span>
+                            Track Package
+                        </button>
+                    </div>
+                </div>
+                <!-- Tab Navigation -->
+                <div class="border-b border-primary/10 mb-8 overflow-x-auto">
+                    <div class="flex gap-8 min-w-max">
+                        <a class="pb-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-primary transition-colors"
+                            href="#">Order Details</a>
+                        <a class="pb-4 text-sm font-bold text-primary border-b-2 border-primary" href="#">Shipment
+                            Tracking</a>
+                        <a class="pb-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-primary transition-colors"
+                            href="#">Transaction History</a>
+                        <a class="pb-4 text-sm font-bold text-slate-500 border-b-2 border-transparent hover:text-primary transition-colors"
+                            href="#">Customer Support</a>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                    <!-- Left Column: Shipment Status & Map -->
+                    <div class="xl:col-span-2 space-y-8">
+                        <!-- Progress Tracker -->
+                        <div class="bg-white dark:bg-white/5 rounded-2xl p-6 border border-primary/10">
+                            <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">route</span>
+                                Live Progress
+                            </h3>
+                            <div class="relative flex justify-between items-start">
+                                <!-- Track Line -->
+                                <div class="absolute top-5 left-8 right-8 h-1 bg-slate-200 dark:bg-white/10 -z-0">
+                                    <div class="h-full bg-primary w-2/3"></div>
+                                </div>
+                                <div class="flex flex-col items-center gap-3 relative z-10">
+                                    <div
+                                        class="size-10 rounded-full bg-primary text-white flex items-center justify-center ring-4 ring-background-light dark:ring-background-dark">
+                                        <span class="material-symbols-outlined text-sm">check</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs font-bold">Confirmed</p>
+                                        <p class="text-[10px] text-slate-500">Oct 24</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-center gap-3 relative z-10">
+                                    <div
+                                        class="size-10 rounded-full bg-primary text-white flex items-center justify-center ring-4 ring-background-light dark:ring-background-dark">
+                                        <span class="material-symbols-outlined text-sm">check</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs font-bold">Processing</p>
+                                        <p class="text-[10px] text-slate-500">Oct 25</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-center gap-3 relative z-10">
+                                    <div
+                                        class="size-10 rounded-full bg-primary text-white flex items-center justify-center ring-4 ring-background-light dark:ring-background-dark">
+                                        <span class="material-symbols-outlined text-sm">local_shipping</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs font-bold text-primary">Shipped</p>
+                                        <p class="text-[10px] text-slate-500">Oct 27</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-center gap-3 relative z-10 opacity-40">
+                                    <div
+                                        class="size-10 rounded-full bg-slate-300 dark:bg-white/10 flex items-center justify-center ring-4 ring-background-light dark:ring-background-dark">
+                                        <span class="material-symbols-outlined text-sm">home</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs font-bold">Delivered</p>
+                                        <p class="text-[10px] text-slate-500">Oct 30 (Est)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Map/Location View -->
+                        <div
+                            class="bg-white dark:bg-white/5 rounded-2xl overflow-hidden border border-primary/10 h-80 relative">
+                            <div class="absolute inset-0 bg-slate-300 dark:bg-slate-800" data-location="Mumbai, India"
+                                style="">
+                                <img class="w-full h-full object-cover mix-blend-overlay opacity-50"
+                                    data-alt="Satellite map view of Mumbai shipping route"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWoSOcOu8yTKDhqjKFde1k4fah1FUsnUbBNxgMZ5n78-wr9k1r6EJpAXO3q8phL1vDV24b8bAh2Tu1qHJunxMpPGUdo3G7KsdO_Xoy7TmsLH5nhmCzPdLnhkfYB74kbux4uIF7U1gMvgAF8jpuGjB2moRSkUE8iQaIlynDMkCnlh1K-_bpUfcf_UfPxvHiN_60TqU5tTnkDCzTNtYTPD3xsdZdk6_ePDzV9TJYi99615VSRE9jeIgeRQmdBX2702w5AVOl1hWbPc2e" />
+                            </div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div
+                                    class="bg-white dark:bg-background-dark p-4 rounded-xl shadow-2xl border border-primary/20 max-w-xs">
+                                    <div class="flex items-start gap-3">
+                                        <div
+                                            class="size-10 rounded-full bg-primary/20 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-primary">location_on</span>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold text-primary uppercase">Current Location</p>
+                                            <p class="text-sm font-semibold">Logistics Hub - Mumbai Airport</p>
+                                            <p class="text-xs text-slate-500 mt-1">Departed from Sorting Facility</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Transaction Summary -->
+                        <div class="bg-white dark:bg-white/5 rounded-2xl p-6 border border-primary/10">
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">payments</span>
+                                Payment Details
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="flex flex-col gap-4">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-500">Subtotal</span>
+                                        <span class="font-semibold">₹1,24,500.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-500">Shipping (Insured)</span>
+                                        <span class="font-semibold">₹1,200.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-slate-500">GST (3%)</span>
+                                        <span class="font-semibold">₹3,771.00</span>
+                                    </div>
+                                    <div class="border-t border-primary/10 pt-4 flex justify-between">
+                                        <span class="font-bold">Total</span>
+                                        <span class="font-black text-primary">₹1,29,471.00</span>
+                                    </div>
+                                </div>
+                                <div class="bg-primary/5 rounded-xl p-4 border border-primary/10">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-xs font-bold text-primary uppercase tracking-wider">Method:
+                                            Credit Card</span>
+                                        <span class="material-symbols-outlined text-primary">verified_user</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="px-2 py-1 bg-white dark:bg-background-dark border border-primary/20 rounded-lg text-[10px] font-bold">
+                                            VISA</div>
+                                        <span class="text-sm tracking-widest font-mono">**** **** **** 8842</span>
+                                    </div>
+                                    <div class="mt-4 flex items-center gap-2">
+                                        <div class="size-2 rounded-full bg-green-500"></div>
+                                        <span class="text-xs font-medium text-green-500">Authorization Successful</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right Column: Shipping Info & Order Items -->
+                    <div class="space-y-8">
+                        <!-- Shipping Info Card -->
+                        <div class="bg-white dark:bg-white/5 rounded-2xl p-6 border border-primary/10">
+                            <h3 class="text-lg font-bold mb-4">Shipping Information</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Carrier
+                                    </p>
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-slate-500">delivery_dining</span>
+                                        <span class="text-sm font-semibold">Blue Dart Express</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">
+                                        Tracking Number</p>
+                                    <div
+                                        class="flex items-center justify-between bg-slate-200/50 dark:bg-white/5 px-3 py-2 rounded-lg">
+                                        <span class="text-sm font-mono">BD-9921-X82</span>
+                                        <button class="text-primary hover:scale-110">
+                                            <span class="material-symbols-outlined text-sm">content_copy</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">
+                                        Delivery Address</p>
+                                    <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                                        12th Floor, Oberoi Commerz,<br />
+                                        International Business Park,<br />
+                                        Goregaon (East), Mumbai 400063
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Order Items -->
+                        <div class="bg-white dark:bg-white/5 rounded-2xl p-6 border border-primary/10">
+                            <h3 class="text-lg font-bold mb-4">Items (2)</h3>
+                            <div class="space-y-4">
+                                <div class="flex gap-4">
+                                    <div
+                                        class="size-16 rounded-xl bg-slate-100 dark:bg-white/5 p-2 overflow-hidden flex-shrink-0">
+                                        <img class="w-full h-full object-cover rounded-lg"
+                                            data-alt="Diamond necklace on velvet stand"
+                                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuATB3QUjctFkcZPkEmFQbF30GoB-NaxaHPWaXo8JyLOlvrV9NOVXaLM7Ht8zc4B-OyBimqWAbzM4mWqQggFprRExr3nNwOSkcXwR1iHkW9xCj-vsKUi2tMNFvCwCi2z3sn7nG8Gz2UUIFJlQ9lrPoq-f5PgEaTWc7jTT2k3ecipgFp6UHmyWH6LbH9M368Z1UTxw2D-xCWvBWsw60-UHVvvN5R0NRLk0sexYNC-DlLrWcH2PNiPWQKNucjvuD2wQ12Nugmg_IYGCpns" />
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold truncate">Solitaire Diamond Necklace</p>
+                                        <p class="text-xs text-slate-500">18K Yellow Gold | 1.5 Carat</p>
+                                        <div class="flex justify-between items-center mt-1">
+                                            <span class="text-xs font-semibold">Qty: 1</span>
+                                            <span class="text-sm font-bold text-primary">₹85,000</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 border-t border-primary/5 pt-4">
+                                    <div
+                                        class="size-16 rounded-xl bg-slate-100 dark:bg-white/5 p-2 overflow-hidden flex-shrink-0">
+                                        <img class="w-full h-full object-cover rounded-lg"
+                                            data-alt="Golden bangle with intricate patterns"
+                                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8HX8J9FspAfsfj_iNsuNS3ZPTdVnCTluhZli4sOtu-MXYGCrwECZRCvWpahuJsNA6m7QtHadJsbOVuTK7bw5tVOtRTU-vljwcd0qRq2QtQHpt8IV34hSPmzZzi3HZrB9gD5ndNHq5JI-j3jbrFUGv7JmdVU8CICfrUDllsPc4aNo9kSRlG9NsmaC84m1KoG2dsWxnDd36L2NsJZ9rS9uCJtr1cSS6WMTYoBZ5-86o_0u27GNONyjyajmL71jw68VENZTYanrG3gw5" />
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-bold truncate">Ahalya Gold Bangle</p>
+                                        <p class="text-xs text-slate-500">22K Gold | 15.2 Grams</p>
+                                        <div class="flex justify-between items-center mt-1">
+                                            <span class="text-xs font-semibold">Qty: 1</span>
+                                            <span class="text-sm font-bold text-primary">₹39,500</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Security Badge -->
+                        <div
+                            class="bg-gradient-to-br from-primary/20 to-transparent p-6 rounded-2xl border border-primary/30 flex flex-col items-center text-center">
+                            <div class="size-12 rounded-full bg-primary/20 flex items-center justify-center mb-3">
+                                <span class="material-symbols-outlined text-primary text-3xl">verified</span>
+                            </div>
+                            <p class="text-sm font-bold">Secure Delivery Guaranteed</p>
+                            <p class="text-xs text-slate-500 mt-2">This shipment is fully insured and requires an
+                                OTP-based verification at the time of delivery.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>
