@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import { authAPI, userAPI, categoryAPI, subcategoryAPI, productAPI, orderAPI } from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import AdminOrderManagement from './AdminOrderManagement';
@@ -84,43 +84,38 @@ export default function AdminDashboard() {
     const fetchData = async (tab) => {
         setLoading(true);
         try {
-            const token = localStorage.getItem('token');
-            const config = { headers: { Authorization: `Bearer ${token}` } };
-
             if (tab === 'orders') {
-                const { data } = await axios.get(`${API_BASE_URL}/orders`, config);
+                const { data } = await orderAPI.getAllOrders();
                 setOrders(data);
             } else if (tab === 'products' || tab === 'inventory') {
                 try {
                     const [productsRes, categoriesRes] = await Promise.all([
-                        axios.get('/api/products', config),
-                        axios.get('/api/categories', config)
+                        productAPI.getAllProducts(),
+                        categoryAPI.getAllCategories()
                     ]);
-                    setProducts(productsRes.data);
-                    setCategories(categoriesRes.data);
+                    setProducts(Array.isArray(productsRes.data) ? productsRes.data : productsRes.data.data || []);
+                    setCategories(Array.isArray(categoriesRes.data) ? categoriesRes.data : categoriesRes.data.data || []);
                 } catch (err) {
                     console.warn("Using placeholder product data (API 404)");
-                    // Ensure products is at least an empty array to prevent map errors
                     if (products.length === 0) setProducts([]);
                 }
-            } else if (tab === 'categories') {
-                const { data } = await axios.get('/api/categories', config);
-                setCategories(data);
+            } else if (tab === 'categories' || tab === 'collections') {
+                const { data } = await categoryAPI.getAllCategories();
+                setCategories(Array.isArray(data) ? data : data.data || []);
             } else if (tab === 'customers') {
                 try {
-                    const { data } = await axios.get('/api/users', config);
-                    setCustomers(data);
+                    const { data } = await userAPI.getAllUsers();
+                    setCustomers(Array.isArray(data) ? data : data.data || []);
                 } catch (err) {
                     console.warn("Using placeholder customer data (API 404)");
-                    // Will fallback to dummy data in the component
                 }
             } else if (tab === 'dashboard') {
                 const [ordersRes, usersRes] = await Promise.allSettled([
-                    axios.get(`${API_BASE_URL}/order`, config),
-                    axios.get(`${API_BASE_URL}/users`, config)
+                    orderAPI.getAllOrders(),
+                    userAPI.getAllUsers()
                 ]);
-                if (ordersRes.status === 'fulfilled') setOrders(ordersRes.value.data);
-                if (usersRes.status === 'fulfilled') setCustomers(usersRes.value.data);
+                if (ordersRes.status === 'fulfilled') setOrders(Array.isArray(ordersRes.value.data) ? ordersRes.value.data : ordersRes.value.data.data || []);
+                if (usersRes.status === 'fulfilled') setCustomers(Array.isArray(usersRes.value.data) ? usersRes.value.data : usersRes.value.data.data || []);
             }
         } catch (error) {
             console.error(`Failed to fetch ${tab} data:`, error);
@@ -131,9 +126,7 @@ export default function AdminDashboard() {
 
     const updateOrderStatus = async (orderId, newStatus) => {
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
-            await axios.put(`/api/orders/${orderId}/status`, { orderStatus: newStatus }, config);
-            // Refresh orders
+            await orderAPI.updateOrderStatus(orderId, { orderStatus: newStatus });
             fetchData('orders');
         } catch (error) {
             console.error('Failed to update order status:', error);
@@ -144,8 +137,7 @@ export default function AdminDashboard() {
     const deleteProduct = async (productId) => {
         if (!window.confirm('Are you sure you want to delete this product?')) return;
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
-            await axios.delete(`/api/products/${productId}`, config);
+            await productAPI.deleteProduct(productId);
             fetchData('products');
         } catch (error) {
             console.error('Failed to delete product:', error);
@@ -156,13 +148,12 @@ export default function AdminDashboard() {
     const handleProductSubmit = async (e) => {
         e.preventDefault();
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
             const payload = { ...productForm, images: productForm.imageUrl ? [productForm.imageUrl] : [] };
 
             if (editProductId) {
-                await axios.put(`/api/products/${editProductId}`, payload, config);
+                await productAPI.updateProduct(editProductId, payload);
             } else {
-                await axios.post('/api/products', payload, config);
+                await productAPI.addProduct(payload);
             }
             setShowProductModal(false);
             setEditProductId(null);
@@ -192,11 +183,10 @@ export default function AdminDashboard() {
     const handleCategorySubmit = async (e) => {
         e.preventDefault();
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
             if (editCategoryId) {
-                await axios.put(`/api/categories/${editCategoryId}`, categoryForm, config);
+                await categoryAPI.updateCategory(editCategoryId, categoryForm);
             } else {
-                await axios.post('/api/categories', categoryForm, config);
+                await categoryAPI.addCategory(categoryForm);
             }
             setShowCategoryModal(false);
             setEditCategoryId(null);
@@ -210,8 +200,7 @@ export default function AdminDashboard() {
     const deleteCategory = async (categoryId) => {
         if (!window.confirm('Are you sure you want to delete this category?')) return;
         try {
-            const config = { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } };
-            await axios.delete(`/api/categories/${categoryId}`, config);
+            await categoryAPI.deleteCategory(categoryId);
             fetchData('categories');
         } catch (error) {
             console.error('Failed to delete category:', error);

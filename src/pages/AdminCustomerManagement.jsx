@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { environment } from '../environment';
-import axios from 'axios';
+import { userAPI } from '../services/api';
 
 export default function AdminCustomerManagement({ customers, loading }) {
     const [currentPage, setCurrentPage] = useState(1);
@@ -11,28 +10,11 @@ export default function AdminCustomerManagement({ customers, loading }) {
 
     const [users, setUsers] = useState([]);
     const [isLoading, setLoading] = useState(true); // ✅ rename
-    const API_BASE_URL = environment.apiBaseUrl;
-
-    // ✅ Get token
-    const getAuthConfig = () => {
-        const token = localStorage.getItem("token");
-
-        return {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "content-type": "application/json"
-
-            }
-        };
-    };
 
     // ✅ FETCH USERS
     const getAllUsers = async () => {
         try {
-            const res = await axios.get(
-                `${API_BASE_URL}/users/`,
-                getAuthConfig()
-            );
+            const res = await userAPI.getAllUsers();
             console.log("API RESPONSE 👉", res.data); // 👈 IMPORTANT
 
             setUsers(
@@ -53,16 +35,30 @@ export default function AdminCustomerManagement({ customers, loading }) {
     // ✅ DELETE USER
     const deleteUser = async (id) => {
         try {
-            await axios.delete(
-                `${API_BASE_URL}/api/users/auth/delete/${id}`,
-                getAuthConfig()
-            );
+            await userAPI.deleteUser(id);
 
             // remove from UI
             setUsers(prev => prev.filter(user => user._id !== id));
 
         } catch (err) {
             console.error("Delete Error:", err);
+        }
+    };
+
+    const handleAddUser = async () => {
+        try {
+            await userAPI.addUser({
+                name: `${newUser.firstName} ${newUser.lastName}`.trim(),
+                email: newUser.email,
+                role: newUser.role,
+                password: 'defaultPassword123'
+            });
+            setShowAddModal(false);
+            setNewUser({ firstName: '', lastName: '', email: '', role: '' });
+            getAllUsers();
+        } catch (err) {
+            console.error("Add User Error:", err);
+            alert("Error creating user");
         }
     };
 
@@ -382,10 +378,7 @@ export default function AdminCustomerManagement({ customers, loading }) {
                                         Cancel
                                     </button>
                                     <button
-                                        onClick={() => {
-                                            console.log('Creating user:', newUser);
-                                            setShowAddModal(false);
-                                        }}
+                                        onClick={handleAddUser}
                                         className="px-10 py-4 bg-primary text-white rounded-full text-xs font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                                     >
                                         Create User
