@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { environment } from '../environment';
 
 export default function AdminOrderTracking() {
     const { id } = useParams();
     const navigate = useNavigate();
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
+    const API_BASE_URL = environment.apiBaseUrl;
+
+
 
     useEffect(() => {
         fetchOrderDetails();
@@ -19,7 +23,7 @@ export default function AdminOrderTracking() {
             const token = localStorage.getItem('token');
             const config = { headers: { Authorization: `Bearer ${token}` } };
             // Fetch all orders and find the specific one by ID since there is no single-order API route
-            const { data } = await axios.get(`/api/orders`, config);
+            const { data } = await axios.get(`${API_BASE_URL}/order/`, config);
             const foundOrder = data.find(o => o._id === id);
 
             if (foundOrder) {

@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { environment } from '../environment';
+import axios from 'axios';
 
 export default function AdminCustomerManagement({ customers, loading }) {
     const [currentPage, setCurrentPage] = useState(1);
@@ -6,7 +8,75 @@ export default function AdminCustomerManagement({ customers, loading }) {
     const [showAddModal, setShowAddModal] = useState(false);
     const [newUser, setNewUser] = useState({ firstName: '', lastName: '', email: '', role: '' });
 
-    if (loading) {
+
+    const [users, setUsers] = useState([]);
+    const [isLoading, setLoading] = useState(true); // ✅ rename
+    const API_BASE_URL = environment.apiBaseUrl;
+
+    // ✅ Get token
+    const getAuthConfig = () => {
+        const token = localStorage.getItem("token");
+
+        return {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "content-type": "application/json"
+
+            }
+        };
+    };
+
+    // ✅ FETCH USERS
+    const getAllUsers = async () => {
+        try {
+            const res = await axios.get(
+                `${API_BASE_URL}/users/`,
+                getAuthConfig()
+            );
+            console.log("API RESPONSE 👉", res.data); // 👈 IMPORTANT
+
+            setUsers(
+                Array.isArray(res.data)
+                    ? res.data
+                    : Array.isArray(res.data.data)
+                        ? res.data.data
+                        : []
+            );
+
+        } catch (err) {
+            console.error("Fetch Users Error:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // ✅ DELETE USER
+    const deleteUser = async (id) => {
+        try {
+            await axios.delete(
+                `${API_BASE_URL}/api/users/auth/delete/${id}`,
+                getAuthConfig()
+            );
+
+            // remove from UI
+            setUsers(prev => prev.filter(user => user._id !== id));
+
+        } catch (err) {
+            console.error("Delete Error:", err);
+        }
+    };
+
+    // ✅ LOAD DATA
+    useEffect(() => {
+        getAllUsers();
+    }, []);
+
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    // const currentCustomers = users.slice(indexOfFirstItem, indexOfLastItem);
+    const totalPages = Math.ceil(users.length / itemsPerPage);
+
+    if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center p-20 gap-4">
                 <div className="size-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
@@ -15,18 +85,8 @@ export default function AdminCustomerManagement({ customers, loading }) {
         );
     }
 
-    const safeCustomers = (customers && customers.length > 0) ? customers : [
-        { _id: 'DUMMY1', name: 'Aarav Patel', email: 'aarav@example.com', phone: '+91 98765 43210', createdAt: new Date(), role: 'client' },
-        { _id: 'DUMMY2', name: 'Sanya Mirza', email: 'sanya@example.com', phone: '+91 98765 43211', createdAt: new Date(), role: 'client' },
-        { _id: 'DUMMY3', name: 'Vikram Rao', email: 'vikram@example.com', phone: '+91 98765 43212', createdAt: new Date(), role: 'client' },
-        { _id: 'DUMMY4', name: 'Maya Joshi', email: 'maya@example.com', phone: '+91 98765 43213', createdAt: new Date(), role: 'client' },
-        { _id: 'DUMMY5', name: 'Neil Kumar', email: 'neil@example.com', phone: '+91 98765 43214', createdAt: new Date(), role: 'client' }
-    ];
-
-    const indexOfLastItem = currentPage * itemsPerPage;
-    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const currentCustomers = safeCustomers.slice(indexOfFirstItem, indexOfLastItem);
-    const totalPages = Math.ceil(safeCustomers.length / itemsPerPage);
+    const safeUsers = Array.isArray(users) ? users : [];
+    const currentCustomers = safeUsers.slice(indexOfFirstItem, indexOfLastItem);
 
     const stats = [
         { label: 'Verified Profiles', value: customers.length, icon: 'shield_person', progress: 94, color: 'primary' },
@@ -48,7 +108,7 @@ export default function AdminCustomerManagement({ customers, loading }) {
                         <span className="material-symbols-outlined text-[20px] group-hover:rotate-12 transition-transform">database</span>
                         Export CRM
                     </button>
-                    <button 
+                    <button
                         onClick={() => setShowAddModal(true)}
                         className="flex items-center gap-3 px-8 py-4 bg-primary text-white rounded-[24px] text-[10px] font-black uppercase tracking-[2px] shadow-2xl shadow-primary/30 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                     >
@@ -163,26 +223,31 @@ export default function AdminCustomerManagement({ customers, loading }) {
                                             </p>
                                         </td>
                                         <td className="px-10 py-7 text-center">
-                                            <span className={`text-[9px] font-black uppercase tracking-[2px] px-4 py-2 rounded-xl border ${customer.role === 'admin' ? 'text-primary bg-primary/10 border-primary/20' : 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20'}`}>
-                                                {customer.role === 'admin' ? 'ELITE ADMIN' : 'VERIFIED CLIENT'}
+                                            <span className={`text-[9px] font-black uppercase tracking-[2px] px-4 py-2 rounded-xl border ${customer.role === 'Admin' ? 'text-primary bg-primary/10 border-primary/20' : 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20'}`}>
+                                                {customer.role === 'Admin' ? 'ELITE ADMIN' : 'VERIFIED CLIENT'}
                                             </span>
                                         </td>
-                                        <td className="px-10 py-7 text-center">
-                                            <button className="size-11 inline-flex items-center justify-center rounded-xl bg-slate-50 dark:bg-white/5 text-slate-400 hover:bg-primary/10 hover:text-primary transition-all group/btn shadow-sm">
-                                                <span className="material-symbols-outlined text-[20px] group-hover/btn:rotate-90 transition-transform">settings</span>
+                                        <div className="flex justify-center gap-2">
+                                            <button
+                                                onClick={() => deleteUser(customer._id)}
+                                                className="size-10 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-100"
+                                            >
+                                                <span className="material-symbols-outlined text-[18px]">delete</span>
                                             </button>
-                                        </td>
+                                        </div>
                                     </tr>
                                 );
                             })}
                         </tbody>
+
                     </table>
                 </div>
 
                 {/* Refined Pagination Footer */}
                 <div className="p-10 bg-slate-50/50 dark:bg-white/[0.01] flex flex-col sm:flex-row items-center justify-between gap-8 border-t border-slate-50 dark:border-white/5">
                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-[2px]">
-                        Client Vault Density: <span className="text-slate-900 dark:text-white">{safeCustomers.length} Profiles</span> Active
+                        Client Vault Density:<span className="text-slate-900 dark:text-white"> Profiles</span> Active
+                        {/* <span className="text-slate-900 dark:text-white">{safeUsers.length} Profiles</span> Active */}
                     </p>
                     <div className="flex items-center gap-3">
                         <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} className="size-12 rounded-[20px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-primary disabled:opacity-30 transition-all cursor-pointer shadow-sm">
@@ -236,12 +301,13 @@ export default function AdminCustomerManagement({ customers, loading }) {
                     </div>
                 </div>
             </div>
+
             {/* Add New User Modal (Image 1 Style) */}
             {showAddModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
                     <div className="bg-white dark:bg-obsidian w-full max-w-xl rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/10">
                         <div className="p-10 relative">
-                            <button 
+                            <button
                                 onClick={() => setShowAddModal(false)}
                                 className="absolute top-8 right-8 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                             >
@@ -260,44 +326,44 @@ export default function AdminCustomerManagement({ customers, loading }) {
                                 <div className="grid grid-cols-2 gap-6">
                                     <div className="space-y-2">
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">First Name</label>
-                                        <input 
-                                            type="text" 
-                                            placeholder="e.g. Aurelia" 
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. Aurelia"
                                             className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
                                             value={newUser.firstName}
-                                            onChange={(e) => setNewUser({...newUser, firstName: e.target.value})}
+                                            onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })}
                                         />
                                     </div>
                                     <div className="space-y-2">
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
-                                        <input 
-                                            type="text" 
-                                            placeholder="e.g. Sterling" 
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. Sterling"
                                             className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
                                             value={newUser.lastName}
-                                            onChange={(e) => setNewUser({...newUser, lastName: e.target.value})}
+                                            onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
                                         />
                                     </div>
                                 </div>
 
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
-                                    <input 
-                                        type="email" 
-                                        placeholder="email@theatelier.com" 
+                                    <input
+                                        type="email"
+                                        placeholder="email@theatelier.com"
                                         className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
                                         value={newUser.email}
-                                        onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                                        onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
                                     />
                                 </div>
 
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">User Role</label>
                                     <div className="relative">
-                                        <select 
+                                        <select
                                             className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white appearance-none"
                                             value={newUser.role}
-                                            onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+                                            onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
                                         >
                                             <option value="" disabled>Select a role...</option>
                                             <option value="admin">Admin</option>
@@ -309,13 +375,13 @@ export default function AdminCustomerManagement({ customers, loading }) {
                                 </div>
 
                                 <div className="flex items-center justify-end gap-6 pt-6">
-                                    <button 
+                                    <button
                                         onClick={() => setShowAddModal(false)}
                                         className="text-xs font-black text-slate-400 hover:text-slate-900 dark:hover:text-white uppercase tracking-widest transition-colors cursor-pointer"
                                     >
                                         Cancel
                                     </button>
-                                    <button 
+                                    <button
                                         onClick={() => {
                                             console.log('Creating user:', newUser);
                                             setShowAddModal(false);

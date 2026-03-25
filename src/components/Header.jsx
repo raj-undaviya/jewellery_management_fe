@@ -4,10 +4,13 @@ import axios from 'axios';
 import { CartContext } from '../context/CartContext';
 import { WishlistContext } from '../context/WishlistContext';
 import { AuthContext } from '../context/AuthContext';
+import { environment } from '../environment';
 
 export default function Header() {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
+
+    const API_BASE_URL = environment.apiBaseUrl;
 
     const handleSearch = (e) => {
         if (e.key === 'Enter' && searchTerm.trim()) {
@@ -25,13 +28,13 @@ export default function Header() {
     const [showNotifications, setShowNotifications] = useState(false);
 
     useEffect(() => {
-        if (!user || user.role === 'admin') return;
+        if (!user || user.role === 'Admin') return;
 
         let lastStatuses = {};
 
         const fetchOrdersForNotifications = async () => {
             try {
-                const { data } = await axios.get('/api/orders/myorders', {
+                const { data } = await axios.get(`${API_BASE_URL}/order/`, {
                     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
                 });
 
@@ -99,7 +102,7 @@ export default function Header() {
                         {cartCount > 0 && <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-background-dark font-bold">{cartCount}</span>}
                     </Link>
 
-                    {user && user.role !== 'admin' && (
+                    {user && user.role !== 'Admin' && (
                         <div className="relative">
                             <button onClick={() => { setShowNotifications(!showNotifications); setNotifications([]); }} className="text-slate-400 hover:text-white transition-colors block cursor-pointer">
                                 <span className="material-symbols-outlined">notifications</span>
@@ -132,7 +135,7 @@ export default function Header() {
                                     <p className="text-sm font-bold truncate text-white">{user.name}</p>
                                     <p className="text-xs text-slate-400 truncate">{user.email}</p>
                                 </div>
-                                {user.role === 'admin' && (
+                                {user.role === 'Admin' && (
                                     <Link to="/admin" className="px-4 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-primary transition-colors flex items-center gap-2">
                                         <span className="material-symbols-outlined text-sm">dashboard_customize</span> Admin Panel
                                     </Link>

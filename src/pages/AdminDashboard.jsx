@@ -9,10 +9,13 @@ import AdminPolicyManagement from './AdminPolicyManagement';
 import AdminCouponManagement from './AdminCouponManagement';
 import AdminSettings from './AdminSettings';
 import AdminProfile from './AdminProfile';
+import { environment } from '../environment';
 
 export default function AdminDashboard() {
     const { user, loading: authLoading } = useContext(AuthContext);
     const navigate = useNavigate();
+
+    const API_BASE_URL = environment.apiBaseUrl;
 
     const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard', 'orders', 'products', 'categories'
 
@@ -38,7 +41,7 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         if (authLoading) return;
-        if (!user || user.role !== 'admin') {
+        if (!user || user.role !== 'Admin') {
             navigate('/');
             return;
         }
@@ -85,7 +88,7 @@ export default function AdminDashboard() {
             const config = { headers: { Authorization: `Bearer ${token}` } };
 
             if (tab === 'orders') {
-                const { data } = await axios.get('/api/orders', config);
+                const { data } = await axios.get(`${API_BASE_URL}/orders`, config);
                 setOrders(data);
             } else if (tab === 'products' || tab === 'inventory') {
                 try {
@@ -113,8 +116,8 @@ export default function AdminDashboard() {
                 }
             } else if (tab === 'dashboard') {
                 const [ordersRes, usersRes] = await Promise.allSettled([
-                    axios.get('/api/orders', config),
-                    axios.get('/api/users', config)
+                    axios.get(`${API_BASE_URL}/order`, config),
+                    axios.get(`${API_BASE_URL}/users`, config)
                 ]);
                 if (ordersRes.status === 'fulfilled') setOrders(ordersRes.value.data);
                 if (usersRes.status === 'fulfilled') setCustomers(usersRes.value.data);
@@ -223,7 +226,7 @@ export default function AdminDashboard() {
     };
 
     if (authLoading) return <div className="min-h-screen flex items-center justify-center text-primary font-bold bg-background-light dark:bg-background-dark">Verifying Access...</div>;
-    if (!user || user.role !== 'admin') return null;
+    if (!user || user.role !== 'Admin') return null;
 
     return (
         <div className="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 selection:bg-primary/30 min-h-screen">

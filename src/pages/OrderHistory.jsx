@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { environment } from '../environment';
 
 export default function OrderHistory() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const API_BASE_URL = environment.apiBaseUrl;
+
+
 
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                const { data } = await axios.get('/api/orders/myorders', {
+                const { data } = await axios.get(`${API_BASE_URL}/order/`, {
                     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
                 });
                 setOrders(data);

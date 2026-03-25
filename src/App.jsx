@@ -14,6 +14,9 @@ import Wishlist from './pages/Wishlist';
 import Checkout from './pages/Checkout';
 import OrderConfirmation from './pages/OrderConfirmation';
 import OrderHistory from './pages/OrderHistory';
+import ForgotPassword from './pages/ForgotPassword';
+import VerifyOTP from './pages/VerifyOTP';
+import ResetPassword from './pages/ResetPassword';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminOrderTracking from './pages/AdminOrderTracking';
 import AdminLogin from './pages/AdminLogin';
@@ -23,6 +26,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import Landing from './pages/Landing';
 import AdminOrderManagement from './pages/AdminOrderManagement';
+import UserDashboard from './pages/UserDashboard';
 
 function AppContent() {
   const location = useLocation();
@@ -34,14 +38,18 @@ function AppContent() {
 
       <main className="flex-grow">
         <Routes>
-          <Route path="/" element={<Landing />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-otp" element={<VerifyOTP />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-confirmation" element={<OrderConfirmation />} />
           <Route path="/orders/history" element={<OrderHistory />} />
+          <Route path="/dashboard" element={<UserDashboard />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/collection/:categoryName" element={<Collection />} />
           <Route path="/collections/:categoryName" element={<Collection />} />
@@ -59,6 +67,7 @@ function AppContent() {
           {/* <Route path="/admin/order" element={<AdminOrderManagement />} /> */}
           <Route path="/admin/orders/:id" element={<AdminOrderTracking />} />
         </Routes>
+
       </main>
 
       {!isAdminRoute && <Footer />}

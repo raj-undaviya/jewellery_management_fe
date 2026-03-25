@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { WishlistContext } from '../context/WishlistContext';
+import { CartContext } from '../context/CartContext';
 
 export default function Collection() {
     const { categoryName } = useParams();
@@ -10,15 +11,12 @@ export default function Collection() {
     const [allCategories, setAllCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const { addToWishlist, removeFromWishlist, wishlist } = useContext(WishlistContext);
+    const { addToCart } = useContext(CartContext);
     const location = useLocation();
 
-    // Filter states
-    const [selectedMetals, setSelectedMetals] = useState([]);
-    const [minPrice, setMinPrice] = useState('');
-    const [maxPrice, setMaxPrice] = useState('');
-    
-    // Sort state
-    const [sortBy, setSortBy] = useState('New Arrivals');
+    const [searchKeyword, setSearchKeyword] = useState('');
+
+    const [sortBy, setSortBy] = useState('New Arrivals'); // Kept for functional stability if used later
 
     // Helper to check if item is in wishlist
     const isInWishlist = (productId) => {
@@ -26,11 +24,9 @@ export default function Collection() {
     };
 
     const isAllCollection = !categoryName || categoryName.toLowerCase() === 'all';
-    const displayCategory = categoryName ? categoryName.charAt(0).toUpperCase() + categoryName.slice(1).toLowerCase() : 'Collections';
-    const pageTitle = isAllCollection ? 'All Collections' : `Fine ${displayCategory}`;
-    const pageSubtitle = isAllCollection 
-        ? 'Curated collection of our finest jewellery pieces crafted by masters.' 
-        : `Curated collection of artisanal ${displayCategory.toLowerCase()} crafted from responsibly sourced precious metals and ethically mined gemstones.`;
+    const displayCategory = categoryName ? categoryName.charAt(0).toUpperCase() + categoryName.slice(1).toLowerCase() : 'Rivaah';
+    const pageTitle = isAllCollection ? 'Rivaah' : displayCategory;
+    const pageSubtitle = 'Keep track of your favorite obsidian and gold handcrafted pieces.';
 
     // Fetch categories on mount
     useEffect(() => {
@@ -45,7 +41,7 @@ export default function Collection() {
         fetchCategories();
     }, []);
 
-    // Fetch products whenever filters or category change
+    // Fetch products
     useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true);
@@ -64,17 +60,13 @@ export default function Collection() {
                             queryParams.set('keyword', searchStr);
                         }
                     } catch (catErr) {
-                        console.error("Could not fetch categories for param", catErr);
                         queryParams.set('keyword', categoryName);
                     }
                 }
                 
-                // Add filter params
-                if (selectedMetals.length > 0) {
-                    queryParams.set('metalType', selectedMetals.join(','));
+                if (searchKeyword) {
+                    queryParams.set('keyword', searchKeyword);
                 }
-                if (minPrice) queryParams.set('minPrice', minPrice);
-                if (maxPrice) queryParams.set('maxPrice', maxPrice);
 
                 const queryString = queryParams.toString();
                 if (queryString) {
@@ -110,173 +102,130 @@ export default function Collection() {
             }
         };
         fetchProducts();
-    }, [categoryName, location.search, selectedMetals, minPrice, maxPrice, sortBy]);
+    }, [categoryName, location.search, sortBy, searchKeyword]);
 
-    const handleMetalChange = (metal) => {
-        setSelectedMetals(prev => 
-            prev.includes(metal) ? prev.filter(m => m !== metal) : [...prev, metal]
-        );
-    };
-
-    if (loading) return <div className="p-20 text-center font-bold text-primary animate-pulse">Loading {pageTitle}...</div>;
+    if (loading) return <div className="p-20 text-center font-bold text-[#f97316] animate-pulse bg-[#1f1915] min-h-screen">Loading {pageTitle}...</div>;
 
     return (
-        <main className="max-w-[1440px] mx-auto px-4 md:px-10 lg:px-20 py-12">
-            {/* Breadcrumbs & Title */}
-            <div className="mb-12">
-                <nav className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-slate-400 mb-4">
-                    <Link to="/" className="hover:text-primary transition-colors">Home</Link>
-                    <span className="material-symbols-outlined text-xs">chevron_right</span>
-                    <span className="text-primary">{isAllCollection ? 'Collection' : displayCategory}</span>
+        <main className="min-h-screen bg-[#1f1915] w-full px-4 md:px-10 lg:px-20 py-12 font-sans pb-24 border-b border-[#362b25]">
+            <div className="max-w-[1280px] mx-auto">
+                {/* Breadcrumbs */}
+                <nav className="flex items-center gap-2 text-[13px] font-semibold mb-6">
+                    <Link to="/" className="text-white hover:text-[#f97316] transition-colors">Home</Link>
+                    <strong className="text-white font-bold">&gt;</strong>
+                    <span className="text-[#f97316] border-b border-[#f97316] pb-0.5">{pageTitle}</span>
                 </nav>
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <h2 className="text-5xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">{pageTitle}</h2>
-                        <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-xl text-lg font-light leading-relaxed">
-                            {pageSubtitle}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <label className="text-xs font-bold uppercase tracking-tighter text-slate-400 whitespace-nowrap">Sort By</label>
-                        <select 
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
-                            className="bg-transparent border-b-2 border-primary/20 focus:border-primary text-sm font-semibold py-2 px-4 focus:ring-0 transition-all outline-none cursor-pointer">
-                            <option>New Arrivals</option>
-                            <option>Price: Low to High</option>
-                            <option>Price: High to Low</option>
-                        </select>
-                    </div>
+
+                {/* Title & Subtitle */}
+                <div className="mb-12">
+                    <h2 className="text-[40px] font-bold text-white tracking-tight mb-2">{pageTitle}</h2>
+                    <p className="text-[#a39a96] text-[15px]">
+                        {pageSubtitle}
+                    </p>
                 </div>
-            </div>
 
-            <div className="flex flex-col lg:flex-row gap-12">
-                {/* Sidebar Filters */}
-                <aside className="w-full lg:w-64 flex-shrink-0">
-                    <div className="sticky top-28 space-y-10">
-                        {/* Categories List */}
-                        <div>
-                            <h3 className="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
-                                Categories
-                                <span className="material-symbols-outlined text-sm text-primary">category</span>
-                            </h3>
-                            <div className="flex flex-col gap-3">
-                                <Link to="/collection/all" className={`text-sm font-bold uppercase tracking-widest transition-colors ${isAllCollection ? 'text-primary' : 'text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}`}>
-                                    All Collections
+                {/* Filter and Search Section */}
+                <div className="mb-10">
+                    <h3 className="text-lg font-bold text-[#b5aba6] mb-4">Sort by</h3>
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                        <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-6 md:gap-8 border-b border-[#362b25] flex-grow">
+                            <Link 
+                                to="/collection/all" 
+                                className={`pb-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${
+                                    isAllCollection 
+                                    ? 'text-[#f97316] border-[#f97316]' 
+                                    : 'text-[#877a73] border-transparent hover:text-[#c4b9b3]'
+                                }`}
+                            >
+                                All Items ({products.length})
+                            </Link>
+                            {allCategories.map(cat => (
+                                <Link 
+                                    key={cat._id} 
+                                    to={`/collection/${cat.name.toLowerCase()}`} 
+                                    className={`pb-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${
+                                        categoryName?.toLowerCase() === cat.name.toLowerCase() 
+                                        ? 'text-[#f97316] border-[#f97316]' 
+                                        : 'text-[#877a73] border-transparent hover:text-[#c4b9b3]'
+                                    }`}
+                                >
+                                    {cat.name}
                                 </Link>
-                                {allCategories.map(cat => (
-                                    <Link key={cat._id} to={`/collection/${cat.name.toLowerCase()}`} className={`text-sm font-bold uppercase tracking-widest transition-colors ${categoryName?.toLowerCase() === cat.name.toLowerCase() ? 'text-primary' : 'text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}`}>
-                                        {cat.name}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="border-t border-primary/10 pt-8">
-                            <h3 className="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
-                                Metal Type
-                                <span className="material-symbols-outlined text-sm text-primary">keyboard_arrow_down</span>
-                            </h3>
-                            <div className="space-y-3">
-                                {['14kt Yellow Gold', '18kt Rose Gold', 'Platinum', 'Sterling Silver'].map(metal => (
-                                    <label key={metal} className="flex items-center gap-3 group cursor-pointer">
-                                        <input 
-                                            checked={selectedMetals.includes(metal)}
-                                            onChange={() => handleMetalChange(metal)}
-                                            className="w-4 h-4 rounded-sm border-primary/30 text-primary focus:ring-primary/20 cursor-pointer" 
-                                            type="checkbox" 
-                                        />
-                                        <span className={`text-sm font-medium transition-colors ${selectedMetals.includes(metal) ? 'text-primary' : 'text-slate-600 dark:text-slate-300 group-hover:text-primary'}`}>{metal}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="border-t border-primary/10 pt-8">
-                            <h3 className="text-sm font-extrabold uppercase tracking-widest mb-6 flex items-center justify-between">
-                                Price Range
-                                <span className="material-symbols-outlined text-sm">keyboard_arrow_down</span>
-                            </h3>
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xs text-slate-400">$</span>
-                                    <input 
-                                        value={minPrice}
-                                        onChange={(e) => setMinPrice(e.target.value)}
-                                        className="w-full bg-primary/5 border-none text-xs p-2 rounded focus:ring-1 focus:ring-primary outline-none" 
-                                        placeholder="Min" 
-                                        type="number" 
-                                    />
-                                    <span className="text-slate-400">—</span>
-                                    <span className="text-xs text-slate-400">$</span>
-                                    <input 
-                                        value={maxPrice}
-                                        onChange={(e) => setMaxPrice(e.target.value)}
-                                        className="w-full bg-primary/5 border-none text-xs p-2 rounded focus:ring-1 focus:ring-primary outline-none" 
-                                        placeholder="Max" 
-                                        type="number" 
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </aside>
-
-                {/* Product Grid */}
-                <div className="flex-1">
-                    {products.length === 0 ? (
-                        <div className="py-20 text-center flex flex-col items-center justify-center bg-primary/5 rounded-xl border border-primary/10">
-                            <span className="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-600 mb-4">inventory_2</span>
-                            <h3 className="text-2xl font-bold text-slate-700 dark:text-slate-300 mb-2">No pieces found</h3>
-                            <p className="text-slate-500 max-w-sm">We couldn't find any {categoryName && categoryName !== 'all' ? categoryName : 'products'} matching your criteria.</p>
-                            <button onClick={() => { setSelectedMetals([]); setMinPrice(''); setMaxPrice(''); }} className="mt-8 px-8 py-3 bg-primary text-background-dark font-bold uppercase tracking-widest text-xs rounded transition-opacity hover:opacity-90 cursor-pointer shadow-lg shadow-primary/20">
-                                Clear Filters
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-12">
-                            {products.map(product => (
-                                <div key={product._id} className="group flex flex-col cursor-pointer">
-                                    <Link to={`/product/${product._id}`} className="relative aspect-[4/5] overflow-hidden bg-white dark:bg-slate-800 rounded-lg mb-6 shadow-sm border border-primary/5 block">
-                                        <img className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src={product.image} alt={product.name} />
-                                        <button
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                if (isInWishlist(product._id)) {
-                                                    removeFromWishlist(product._id);
-                                                } else {
-                                                    addToWishlist(product._id);
-                                                }
-                                            }}
-                                            className={`absolute top-4 right-4 p-2 bg-white/90 dark:bg-background-dark/90 shadow-md rounded-full transition-opacity cursor-pointer ${isInWishlist(product._id) ? 'opacity-100 text-primary' : 'opacity-0 group-hover:opacity-100 hover:text-primary text-slate-400'}`}
-                                        >
-                                            <span className={isInWishlist(product._id) ? 'material-symbols-outlined material-symbols-filled' : 'material-symbols-outlined'}>favorite</span>
-                                        </button>
-                                        {product.isNew && (
-                                            <div className="absolute bottom-4 left-4">
-                                                <span className="bg-primary text-[10px] font-black uppercase tracking-widest text-background-dark px-3 py-1.5 shadow-md rounded-sm">New Collection</span>
-                                            </div>
-                                        )}
-                                    </Link>
-                                    <div className="flex flex-col gap-1 px-1">
-                                        <div className="flex justify-between items-center">
-                                            <p className="text-[10px] uppercase tracking-widest font-bold text-primary">{product.collection}</p>
-                                            {product.stock <= 5 && product.stock > 0 && <span className="text-[10px] font-bold text-red-500 uppercase">Low Stock</span>}
-                                        </div>
-                                        <Link to={`/product/${product._id}`}>
-                                            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary transition-colors">{product.name}</h3>
-                                        </Link>
-                                        <div className="flex items-baseline gap-2 mt-2">
-                                            <span className="text-xl font-extrabold text-slate-900 dark:text-slate-100">${(product.price || 0).toLocaleString()}</span>
-                                            <span className="text-xs text-slate-400 font-medium border-l border-slate-300 dark:border-slate-700 pl-2">{product.metalType || product.material}</span>
-                                        </div>
-                                    </div>
-                                </div>
                             ))}
                         </div>
-                    )}
+                        <div className="w-full md:w-[260px] flex-shrink-0">
+                            <div className="relative">
+                                <input 
+                                    type="text" 
+                                    placeholder="Search jewelry..." 
+                                    value={searchKeyword}
+                                    onChange={(e) => setSearchKeyword(e.target.value)}
+                                    className="w-full bg-[#36281e] text-white placeholder-[#877a73] py-2.5 px-4 rounded focus:outline-none focus:ring-1 focus:ring-[#f97316] text-[13px] border-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                {/* Product Grid */}
+                {products.length === 0 ? (
+                    <div className="py-20 text-center flex flex-col items-center justify-center bg-[#2b211a] rounded-xl border border-[#36281e]">
+                        <span className="material-symbols-outlined text-5xl text-[#5b4a42] mb-4">inventory_2</span>
+                        <h3 className="text-xl font-bold text-white mb-2">No pieces found</h3>
+                        <p className="text-[#a39a96] max-w-sm">We couldn't find any products matching your criteria.</p>
+                        <button onClick={() => setSearchKeyword('')} className="mt-6 px-6 py-2.5 bg-[#f97316] text-white font-bold text-sm rounded transition-colors hover:bg-orange-600">
+                            Clear Filters
+                        </button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        {products.map((product, index) => (
+                            <div key={product._id} className="bg-[#2b211a] border border-[#3a2e28] rounded-[10px] p-3.5 flex flex-col group transition-transform hover:-translate-y-1 duration-300 shadow-sm">
+                                <div className="relative aspect-square rounded-lg mb-4 overflow-hidden bg-[#1f1915]">
+                                    <button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            if (isInWishlist(product._id)) {
+                                                removeFromWishlist(product._id);
+                                            } else {
+                                                addToWishlist(product._id);
+                                            }
+                                        }}
+                                        className={`absolute top-2 right-2 p-1.5 rounded-full transition-all z-10 
+                                            ${isInWishlist(product._id) ? 'bg-[#1a1412]/80 text-[#f97316]' : 'bg-[#1a1412]/40 text-white hover:bg-[#1a1412]/80'}`}
+                                    >
+                                        <span className={`material-symbols-outlined text-[18px] ${isInWishlist(product._id) ? 'material-symbols-filled' : ''}`}>
+                                            favorite
+                                        </span>
+                                    </button>
+                                    <Link to={`/product/${product._id}`} className="block w-full h-full">
+                                        <img className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src={product.image} alt={product.name} />
+                                    </Link>
+                                </div>
+                                <div className="flex-grow flex flex-col px-1">
+                                    <Link to={`/product/${product._id}`}>
+                                        <h3 className="text-white font-bold text-[14px] mb-1.5 leading-snug hover:text-[#f97316] transition-colors">{product.name}</h3>
+                                    </Link>
+                                    <p className="text-[#f97316] font-bold text-[17px] mt-auto mb-4">₹{(product.price || 0).toLocaleString()}</p>
+                                    
+                                    <div className="flex flex-col gap-2 mt-auto">
+                                        <Link to={`/product/${product._id}`} className="w-full py-2.5 bg-[#1c1613] hover:bg-black text-[#f1f1f1] text-[13px] font-bold text-center rounded transition-colors">
+                                            View Details
+                                        </Link>
+                                        <button 
+                                            onClick={() => addToCart(product._id)}
+                                            className="w-full py-2.5 bg-[#f97316] hover:bg-[#ea580c] text-white text-[13px] font-bold rounded flex items-center justify-center gap-2 transition-colors"
+                                        >
+                                            <span className="material-symbols-outlined text-[16px]">shopping_cart</span>
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </main>
     );
