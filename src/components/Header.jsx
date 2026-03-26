@@ -4,13 +4,13 @@ import axios from 'axios';
 import { CartContext } from '../context/CartContext';
 import { WishlistContext } from '../context/WishlistContext';
 import { AuthContext } from '../context/AuthContext';
-import { environment } from '../environment';
 
 export default function Header() {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
 
-    const API_BASE_URL = environment.apiBaseUrl;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 
     const handleSearch = (e) => {
         if (e.key === 'Enter' && searchTerm.trim()) {
@@ -34,7 +34,7 @@ export default function Header() {
 
         const fetchOrdersForNotifications = async () => {
             try {
-                const { data } = await axios.get(`${API_BASE_URL}/order/`, {
+                const { data } = await axios.get(`${API_BASE_URL}/orders/`, {
                     headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
                 });
 

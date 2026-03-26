@@ -9,13 +9,15 @@ import AdminPolicyManagement from './AdminPolicyManagement';
 import AdminCouponManagement from './AdminCouponManagement';
 import AdminSettings from './AdminSettings';
 import AdminProfile from './AdminProfile';
-import { environment } from '../environment';
+import { useRef } from "react";
+import AdminAppointmentManagement from './AdminAppointmentManagement';
 
 export default function AdminDashboard() {
     const { user, loading: authLoading } = useContext(AuthContext);
     const navigate = useNavigate();
+    const fileInputRef = useRef(null);
 
-    const API_BASE_URL = environment.apiBaseUrl;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
     const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard', 'orders', 'products', 'categories'
 
@@ -34,6 +36,8 @@ export default function AdminDashboard() {
     const [showCategoryModal, setShowCategoryModal] = useState(false);
     const [editCategoryId, setEditCategoryId] = useState(null);
     const [categoryForm, setCategoryForm] = useState({ name: '', description: '' });
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
 
     // Inventory Pagination State (Moved from tab function to fix Hook violation)
     const [inventoryCurrentPage, setInventoryCurrentPage] = useState(1);
@@ -86,35 +90,33 @@ export default function AdminDashboard() {
         try {
             if (tab === 'orders') {
                 const { data } = await orderAPI.getAllOrders();
-                setOrders(data);
+                setOrders(data.data);
             } else if (tab === 'products' || tab === 'inventory') {
                 try {
                     const [productsRes, categoriesRes] = await Promise.all([
                         productAPI.getAllProducts(),
                         categoryAPI.getAllCategories()
                     ]);
-                    setProducts(Array.isArray(productsRes.data) ? productsRes.data : productsRes.data.data || []);
-                    setCategories(Array.isArray(categoriesRes.data) ? categoriesRes.data : categoriesRes.data.data || []);
+                    setProducts(Array.isArray(productsRes.data.data.data) ? productsRes.data.data.data : productsRes.data.data || []);
+                    setCategories(Array.isArray(categoriesRes.data.data.data) ? categoriesRes.data.data.data : categoriesRes.data.data || []);
                 } catch (err) {
                     console.warn("Using placeholder product data (API 404)");
                     if (products.length === 0) setProducts([]);
                 }
             } else if (tab === 'categories' || tab === 'collections') {
-                const { data } = await categoryAPI.getAllCategories();
-                setCategories(Array.isArray(data) ? data : data.data || []);
+                // AdminCollectionManagement fetches its own data
             } else if (tab === 'customers') {
-                try {
-                    const { data } = await userAPI.getAllUsers();
-                    setCustomers(Array.isArray(data) ? data : data.data || []);
-                } catch (err) {
-                    console.warn("Using placeholder customer data (API 404)");
-                }
+                // AdminCustomerManagement fetches its own data
             } else if (tab === 'dashboard') {
                 const [ordersRes, usersRes] = await Promise.allSettled([
                     orderAPI.getAllOrders(),
                     userAPI.getAllUsers()
                 ]);
-                if (ordersRes.status === 'fulfilled') setOrders(Array.isArray(ordersRes.value.data) ? ordersRes.value.data : ordersRes.value.data.data || []);
+                if (ordersRes.status === 'fulfilled') setOrders(
+                    Array.isArray(ordersRes.value.data?.data)
+                        ? ordersRes.value.data.data
+                        : []
+                );
                 if (usersRes.status === 'fulfilled') setCustomers(Array.isArray(usersRes.value.data) ? usersRes.value.data : usersRes.value.data.data || []);
             }
         } catch (error) {
@@ -134,49 +136,89 @@ export default function AdminDashboard() {
         }
     };
 
-    const deleteProduct = async (productId) => {
-        if (!window.confirm('Are you sure you want to delete this product?')) return;
+    const handleDelete = async (id) => {
+        if (!window.confirm("Are you sure to delete this product?")) return;
+
         try {
-            await productAPI.deleteProduct(productId);
-            fetchData('products');
-        } catch (error) {
-            console.error('Failed to delete product:', error);
-            alert('Error deleting product');
+            await productAPI.deleteProduct(id);
+
+            // refresh list
+            fetchProducts();
+
+        } catch (err) {
+            console.error(err);
         }
     };
 
     const handleProductSubmit = async (e) => {
         e.preventDefault();
-        try {
-            const payload = { ...productForm, images: productForm.imageUrl ? [productForm.imageUrl] : [] };
 
-            if (editProductId) {
-                await productAPI.updateProduct(editProductId, payload);
-            } else {
-                await productAPI.addProduct(payload);
+        try {
+            const formData = new FormData();
+
+            formData.append('name', productForm.name);
+            formData.append('categoryId', productForm.categoryId);
+            formData.append('price', productForm.price);
+            formData.append('description', productForm.description);
+            formData.append('stock', productForm.stock);
+
+            formData.append('metalType', productForm.metalType || '');
+            formData.append('purity', productForm.purity || '');
+            formData.append('weight', productForm.weight || '');
+
+            if (productForm.imageFile) {
+                formData.append('images', productForm.imageFile);
             }
+
+            // 👉 API CALL
+            if (editProductId) {
+                await productAPI.updateProduct(editProductId, formData);
+            } else {
+                await productAPI.addProduct(formData);
+            }
+
+            // ✅ 1. Close modal FIRST (instant UX)
             setShowProductModal(false);
+
+            // ✅ 2. Reset form
+            setProductForm({
+                name: '',
+                categoryId: '',
+                price: '',
+                description: '',
+                stock: 0,
+                metalType: '',
+                purity: '',
+                weight: '',
+                imageUrl: '',
+                imageFile: null
+            });
             setEditProductId(null);
-            fetchData('products');
-        } catch (error) {
-            console.error('Failed to save product:', error);
-            alert('Error saving product');
+
+            // ✅ 3. Background refresh (smooth)
+            fetchProducts();
+
+        } catch (err) {
+            console.error(err);
         }
     };
 
     const openEditProduct = (product) => {
+        setEditProductId(product._id);
+
         setProductForm({
             name: product.name,
             categoryId: product.categoryId?._id || product.categoryId,
             price: product.price,
-            weight: product.weight,
-            metalType: product.metalType,
-            purity: product.purity,
-            description: product.description || '',
+            description: product.description,
             stock: product.stock,
-            imageUrl: product.images?.[0] || ''
+            metalType: product.metalType || '',
+            purity: product.purity || '',
+            weight: product.weight || '',
+            imageUrl: product.images?.[0] || '',
+            imageFile: null
         });
-        setEditProductId(product._id);
+
         setShowProductModal(true);
     };
 
@@ -296,6 +338,11 @@ export default function AdminDashboard() {
                                     <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'customers' ? 'text-primary fill-1' : ''}`}>groups</span>
                                     <span className={`text-sm ${activeTab === 'customers' ? 'font-black' : 'font-bold'}`}>Customers</span>
                                     {activeTab === 'customers' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
+                                </button>
+                                <button onClick={() => setActiveTab('appointments')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === '  appointments' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
+                                    <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'appointments' ? 'text-primary fill-1' : ''}`}>groups</span>
+                                    <span className={`text-sm ${activeTab === 'appointments' ? 'font-black' : 'font-bold'}`}>Appointments</span>
+                                    {activeTab === 'appointments' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
                                 </button>
 
                                 <button onClick={() => setActiveTab('policies')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'policies' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
@@ -516,10 +563,12 @@ export default function AdminDashboard() {
                             )}
 
                             {activeTab === 'customers' && (
-                                <AdminCustomerManagement customers={customers} loading={loading} />
+                                <AdminCustomerManagement />
                             )}
 
                             {activeTab === 'collections' && <AdminCollectionManagement />}
+
+                            {activeTab === 'appointments' && <AdminAppointmentManagement />}
 
                             {activeTab === 'policies' && <AdminPolicyManagement />}
 
@@ -625,12 +674,12 @@ export default function AdminDashboard() {
                                                     <thead>
                                                         <tr className="text-[9px] font-black text-slate-400 uppercase tracking-[2px] border-b border-slate-50 dark:border-white/5">
                                                             <th className="px-10 py-6">Product</th>
-                                                            <th className="px-10 py-6">SKU</th>
+                                                            {/* <th className="px-10 py-6">Metal Type</th> */}
                                                             <th className="px-10 py-6">Category</th>
                                                             <th className="px-10 py-6">Stock Level</th>
                                                             <th className="px-10 py-6">Unit Price</th>
                                                             <th className="px-10 py-6">Status</th>
-                                                            <th className="px-10 py-6 text-center"></th>
+                                                            <th className="px-10 py-6 text-center">Actions</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-50 dark:divide-white/5">
@@ -648,7 +697,10 @@ export default function AdminDashboard() {
                                                                             <p className="text-sm font-black text-slate-900 dark:text-white group-hover:text-primary transition-colors">{product.name}</p>
                                                                         </div>
                                                                     </td>
-                                                                    <td className="px-10 py-6 text-[10px] font-bold text-slate-400 tracking-widest uppercase">RJ-PROD-{product._id.substring(product._id.length - 4).toUpperCase()}</td>
+                                                                    {/* <td className="px-10 py-6 text-[10px] font-bold text-slate-400 tracking-widest uppercase">
+                                                                        {product.metalType}
+                                                                        {product.metalType}
+                                                                        </td> */}
                                                                     <td className="px-10 py-6">
                                                                         <span className="px-3 py-1 bg-slate-50 dark:bg-white/5 text-slate-500 text-[9px] font-black uppercase tracking-[1px] rounded-lg border border-slate-100 dark:border-white/10">{prodCategory?.name || 'GENERIC'}</span>
                                                                     </td>
@@ -669,9 +721,15 @@ export default function AdminDashboard() {
                                                                             <span className={`text-[9px] font-black uppercase tracking-widest ${product.stock > 0 ? 'text-emerald-500' : 'text-red-500'}`}>{product.stock > 0 ? 'Active' : 'Out of Stock'}</span>
                                                                         </div>
                                                                     </td>
-                                                                    <td className="px-10 py-6 text-center">
+                                                                    <td className="px-10 py-6 text- flex">
                                                                         <button onClick={() => openEditProduct(product)} className="p-2 text-slate-400 hover:text-primary transition-all">
                                                                             <span className="material-symbols-outlined text-[20px]">more_horiz</span>
+                                                                        </button>
+                                                                        <button
+                                                                            onClick={() => handleDelete(product._id)}
+                                                                            className="p-2 text-red-400 hover:text-red-600"
+                                                                        >
+                                                                            <span className="material-symbols-outlined">delete</span>
                                                                         </button>
                                                                     </td>
                                                                 </tr>
@@ -940,7 +998,27 @@ export default function AdminDashboard() {
                                 </button>
                             </div>
 
-                            <div className="aspect-square rounded-[32px] bg-white dark:bg-obsidian border-2 border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 group hover:border-primary transition-all cursor-pointer relative overflow-hidden">
+                            <div
+                                onClick={() => fileInputRef.current.click()}
+                                className="aspect-square rounded-[32px] bg-white dark:bg-obsidian border-2 border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 group hover:border-primary transition-all cursor-pointer relative overflow-hidden"
+                            >
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    ref={fileInputRef}
+                                    style={{ display: "none" }}
+                                    onChange={(e) => {
+                                        const file = e.target.files[0];
+
+                                        if (file) {
+                                            setProductForm({
+                                                ...productForm,
+                                                imageFile: file,
+                                                imageUrl: URL.createObjectURL(file) // preview ke liye
+                                            });
+                                        }
+                                    }}
+                                />
                                 {productForm.imageUrl || (productForm.images && productForm.images[0]) ? (
                                     <img src={productForm.imageUrl || productForm.images[0]} className="size-full object-contain p-4" />
                                 ) : (
@@ -995,7 +1073,7 @@ export default function AdminDashboard() {
                                         <input required type="number" step="0.01" placeholder="2,50,000" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-sm" />
                                     </div>
 
-                                    <div className="col-span-2 grid grid-cols-3 gap-4">
+                                    {/* <div className="col-span-2 grid grid-cols-3 gap-4">
                                         <div>
                                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block text-center">Metal</label>
                                             <input required type="text" placeholder="18K Gold" value={productForm.metalType} onChange={e => setProductForm({ ...productForm, metalType: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-3 py-4 text-xs font-bold text-center outline-none focus:border-primary shadow-sm" />
@@ -1008,7 +1086,7 @@ export default function AdminDashboard() {
                                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block text-center">Weight (g)</label>
                                             <input required type="number" step="0.1" placeholder="4.5" value={productForm.weight} onChange={e => setProductForm({ ...productForm, weight: e.target.value })} className="w-full bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl px-3 py-4 text-xs font-bold text-center outline-none focus:border-primary shadow-sm" />
                                         </div>
-                                    </div>
+                                    </div> */}
 
                                     <div className="col-span-2">
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Stock Allocation</label>

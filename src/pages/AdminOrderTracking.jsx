@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { environment } from '../environment';
 
 export default function AdminOrderTracking() {
     const { id } = useParams();
     const navigate = useNavigate();
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
-    const API_BASE_URL = environment.apiBaseUrl;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 
 

@@ -13,6 +13,17 @@ export default function AdminCollectionManagement() {
     const [categoryForm, setCategoryForm] = useState({ name: '', description: '' });
     const [subcategoryForm, setSubcategoryForm] = useState({ name: '', description: '', categoryId: '' });
 
+    const [editCategory, setEditCategory] = useState(null);
+    const [editSubcategory, setEditSubcategory] = useState(null);
+
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleteType, setDeleteType] = useState(null); // 'category' | 'subcategory'
+    const [deleteId, setDeleteId] = useState(null);
+    const [selectedCategoryId, setSelectedCategoryId] = useState('');
+
+    const [errors, setErrors] = useState({});
+    const role = localStorage.getItem('role');
+
     const fetchData = async () => {
         setLoading(true);
         try {
@@ -20,8 +31,8 @@ export default function AdminCollectionManagement() {
                 categoryAPI.getAllCategories(),
                 subcategoryAPI.getAllSubcategories()
             ]);
-            setCategories(Array.isArray(catRes.data) ? catRes.data : (catRes.data.data || []));
-            setSubcategories(Array.isArray(subcatRes.data) ? subcatRes.data : (subcatRes.data.data || []));
+            setCategories(catRes.data?.data?.data || []);
+            setSubcategories(subcatRes.data?.data?.data || []);
         } catch (error) {
             console.error("Failed to fetch collections:", error);
         } finally {
@@ -52,25 +63,93 @@ export default function AdminCollectionManagement() {
     };
 
     const handleSaveCategory = async () => {
+        if (!validateCategory()) return;
+
+        const role = localStorage.getItem('role'); // ✅ define here
+
         try {
-            await categoryAPI.addCategory(categoryForm);
+            const payload = {
+                ...categoryForm,
+                role
+            };
+
+            console.log("Updating Category ID:", editCategory?._id);
+            console.log("Payload:", payload);
+
+            if (editCategory) {
+                // ✅ ID pass in URL
+                await categoryAPI.updateCategory(editCategory._id, payload);
+            } else {
+                await categoryAPI.addCategory(payload);
+            }
+
             setShowAddCategoryModal(false);
+            setEditCategory(null);
             setCategoryForm({ name: '', description: '' });
             fetchData();
-        } catch (error) {
-            console.error("Failed to add category:", error);
+
+        } catch (err) {
+            console.error("Category Error:", err);
         }
     };
 
     const handleSaveSubcategory = async () => {
+        if (!validateSubcategory()) return;
+
+        const role = localStorage.getItem('role'); // ✅ get role
+
         try {
-            await subcategoryAPI.addSubcategory(subcategoryForm);
+            const payload = {
+                name: subcategoryForm.name,
+                description: subcategoryForm.description,
+                category_id: subcategoryForm.categoryId?._id || subcategoryForm.categoryId || '', // ✅ IMPORTANT
+                role // ✅ IMPORTANT
+            };
+
+            console.log("Subcategory Payload:", payload);
+
+            if (editSubcategory) {
+                console.log("Subcategory Form:", subcategoryForm);
+                await subcategoryAPI.updateSubcategory(editSubcategory._id, payload);
+            } else {
+                await subcategoryAPI.addSubcategory(payload);
+            }
+
             setShowAddSubcategoryModal(false);
+            setEditSubcategory(null);
             setSubcategoryForm({ name: '', description: '', categoryId: '' });
             fetchData();
-        } catch (error) {
-            console.error("Failed to add subcategory:", error);
+            console.log("Subcategory Form:", subcategoryForm);
+
+        } catch (err) {
+            console.error("Subcategory Error:", err);
         }
+    };
+
+    const validateCategory = () => {
+        let err = {};
+        if (!categoryForm.name.trim()) err.name = "Category name is required";
+        if (!categoryForm.description.trim()) err.description = "Description is required";
+
+        console.log("Validation Errors:", err); // 👈 ADD THIS
+
+        setErrors(err);
+        return Object.keys(err).length === 0;
+    };
+
+    const validateSubcategory = () => {
+        let err = {};
+        if (!subcategoryForm.name.trim()) err.name = "Subcategory name is required";
+        if (!subcategoryForm.description.trim()) err.description = "Description is required";
+        if (!subcategoryForm.categoryId) err.categoryId = "Select category";
+        setErrors(err);
+        return Object.keys(err).length === 0;
+    };
+
+    const confirmDelete = (type, id) => {
+        setDeleteType(type);
+        setDeleteId(id);
+        setShowDeleteModal(true);
     };
 
     return (
@@ -185,7 +264,20 @@ export default function AdminCollectionManagement() {
                                             </td>
                                             <td className="px-10 py-8 text-right">
                                                 <div className="flex items-center justify-end gap-3">
-                                                    <button onClick={() => handleDeleteCategory(cat._id || cat.id)} className="size-11 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-white/5 text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-all">
+                                                    <button
+                                                        onClick={() => {
+                                                            setEditCategory(cat);
+                                                            setCategoryForm({
+                                                                name: cat.name,
+                                                                description: cat.description
+                                                            });
+                                                            setShowAddCategoryModal(true);
+                                                        }}
+                                                        className="size-11 flex items-center justify-center rounded-xl bg-slate-50 text-blue-500 hover:bg-blue-500/10"
+                                                    >
+                                                        <span className="material-symbols-outlined">edit</span>
+                                                    </button>
+                                                    <button onClick={() => confirmDelete('category', cat._id)} className="size-11 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-white/5 text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-all">
                                                         <span className="material-symbols-outlined text-[20px]">delete</span>
                                                     </button>
                                                 </div>
@@ -233,7 +325,7 @@ export default function AdminCollectionManagement() {
                                                         </div>
                                                         <div>
                                                             <p className="text-[15px] font-black text-slate-900 group-hover:text-primary transition-colors">{sub.name}</p>
-                                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">ID: {(sub._id || sub.id || '').substring(0,8)}</p>
+                                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">ID: {(sub._id || sub.id || '').substring(0, 8)}</p>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -248,6 +340,20 @@ export default function AdminCollectionManagement() {
                                                 </td>
                                                 <td className="px-10 py-6 text-right">
                                                     <div className="flex items-center justify-end gap-3">
+                                                        <button
+                                                            onClick={() => {
+                                                                setEditSubcategory(sub);
+                                                                setSubcategoryForm({
+                                                                    name: sub.name,
+                                                                    description: sub.description,
+                                                                    categoryId: sub.categoryId?._id || ''
+                                                                });
+                                                                setShowAddSubcategoryModal(true);
+                                                            }}
+                                                            className="size-10 flex items-center justify-center rounded-xl bg-slate-50 text-blue-500"
+                                                        >
+                                                            <span className="material-symbols-outlined">edit</span>
+                                                        </button>
                                                         <button onClick={() => handleDeleteSubcategory(sub._id || sub.id)} className="size-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-white/5 text-slate-400 hover:text-red-500 transition-all">
                                                             <span className="material-symbols-outlined text-[18px]">delete</span>
                                                         </button>
@@ -269,14 +375,22 @@ export default function AdminCollectionManagement() {
                     <div className="bg-white dark:bg-obsidian w-full max-w-3xl rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/10">
                         <div className="p-12 relative">
                             <button
-                                onClick={() => { setShowAddCategoryModal(false); setShowAddSubcategoryModal(false); }}
+                                onClick={() => {
+                                    setShowAddCategoryModal(false);
+                                    setShowAddSubcategoryModal(false);
+                                    setEditCategory(null);
+                                    setEditSubcategory(null);
+                                }}
                                 className="absolute top-8 right-8 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                             >
                                 <span className="material-symbols-outlined">close</span>
                             </button>
 
                             <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-2">
-                                {showAddCategoryModal ? 'Add New Category' : 'Add New Subcategory'}
+                                {showAddCategoryModal
+                                    ? (editCategory ? 'Edit Category' : 'Add New Category')
+                                    : (editSubcategory ? 'Edit Subcategory' : 'Add New Subcategory')
+                                }
                             </h2>
                             <p className="text-slate-500 dark:text-slate-400 font-medium mb-12">
                                 Create a new organizational tier for your curated inventory.
@@ -291,7 +405,7 @@ export default function AdminCollectionManagement() {
                                         <input
                                             type="text"
                                             value={showAddCategoryModal ? categoryForm.name : subcategoryForm.name}
-                                            onChange={(e) => showAddCategoryModal ? setCategoryForm({...categoryForm, name: e.target.value}) : setSubcategoryForm({...subcategoryForm, name: e.target.value})}
+                                            onChange={(e) => showAddCategoryModal ? setCategoryForm({ ...categoryForm, name: e.target.value }) : setSubcategoryForm({ ...subcategoryForm, name: e.target.value })}
                                             placeholder="e.g. Wedding Bands"
                                             className="w-full h-16 px-8 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-[28px] text-[15px] font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white placeholder:text-slate-300"
                                         />
@@ -299,22 +413,40 @@ export default function AdminCollectionManagement() {
                                     <div className="space-y-2">
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">PARENT CATEGORY (OPTIONAL)</label>
                                         <div className="relative">
-                                            <select 
-                                                className="w-full h-16 px-8 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-[28px] text-[15px] font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white appearance-none"
-                                                value={showAddCategoryModal ? '' : subcategoryForm.categoryId}
-                                                onChange={(e) => {
-                                                    if(!showAddCategoryModal) {
-                                                        setSubcategoryForm({...subcategoryForm, categoryId: e.target.value});
-                                                    }
-                                                }}
-                                                disabled={showAddCategoryModal}
+                                            <select
+                                                value={subcategoryForm.categoryId}
+                                                onChange={(e) =>
+                                                    setSubcategoryForm({
+                                                        ...subcategoryForm,
+                                                        categoryId: e.target.value
+                                                    })
+                                                }
+                                                className="w-full h-16 px-8 pr-12 bg-slate-50 dark:bg-white/5 
+        border border-slate-100 dark:border-white/10 
+        rounded-[28px] text-[15px] font-bold 
+        focus:outline-none focus:ring-4 focus:ring-primary/20 
+        transition-all dark:text-white 
+        appearance-none cursor-pointer"
                                             >
-                                                <option value="">None (Top Level)</option>
+                                                <option value="" className="bg-white text-black">
+                                                    Select Category
+                                                </option>
+
                                                 {categories.map((c) => (
-                                                    <option key={c._id} value={c._id}>{c.name}</option>
+                                                    <option
+                                                        key={c._id}
+                                                        value={c._id}
+                                                        className="bg-white text-black"
+                                                    >
+                                                        {c.name}
+                                                    </option>
                                                 ))}
                                             </select>
-                                            <span className="material-symbols-outlined absolute right-8 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">unfold_more</span>
+
+                                            {/* Custom Arrow */}
+                                            <span className="material-symbols-outlined absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                                                expand_more
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -323,7 +455,7 @@ export default function AdminCollectionManagement() {
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">DESCRIPTION</label>
                                     <textarea
                                         value={showAddCategoryModal ? categoryForm.description : subcategoryForm.description}
-                                        onChange={(e) => showAddCategoryModal ? setCategoryForm({...categoryForm, description: e.target.value}) : setSubcategoryForm({...subcategoryForm, description: e.target.value})}
+                                        onChange={(e) => showAddCategoryModal ? setCategoryForm({ ...categoryForm, description: e.target.value }) : setSubcategoryForm({ ...subcategoryForm, description: e.target.value })}
                                         placeholder="Describe the essence of this collection..."
                                         className="w-full h-32 px-8 py-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-[28px] text-[15px] font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all dark:text-white resize-none"
                                     ></textarea>
@@ -332,7 +464,12 @@ export default function AdminCollectionManagement() {
 
                                 <div className="flex items-center justify-center gap-6 pt-10 border-t border-slate-50 dark:border-white/5">
                                     <button
-                                        onClick={() => { setShowAddCategoryModal(false); setShowAddSubcategoryModal(false); }}
+                                        onClick={() => {
+                                            setShowAddCategoryModal(false);
+                                            setShowAddSubcategoryModal(false);
+                                            setEditCategory(null);
+                                            setEditSubcategory(null);
+                                        }}
                                         className="px-12 py-5 border border-slate-200 dark:border-white/10 rounded-full text-xs font-black text-slate-500 uppercase tracking-widest hover:bg-slate-50 transition-all cursor-pointer"
                                     >
                                         Cancel
@@ -341,10 +478,50 @@ export default function AdminCollectionManagement() {
                                         onClick={showAddCategoryModal ? handleSaveCategory : handleSaveSubcategory}
                                         className="px-12 py-5 bg-primary text-white rounded-full text-xs font-black uppercase tracking-widest shadow-2xl shadow-primary/20 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                                     >
-                                        {showAddCategoryModal ? 'Save Category' : 'Save Subcategory'}
+                                        {showAddCategoryModal
+                                            ? (editCategory ? 'Update Category' : 'Save Category')
+                                            : (editSubcategory ? 'Update Subcategory' : 'Save Subcategory')
+                                        }
                                     </button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showDeleteModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                    <div className="bg-white dark:bg-obsidian p-10 rounded-[30px] w-[400px] text-center">
+                        <h2 className="text-xl font-bold mb-4">Confirm Delete</h2>
+                        <p className="text-slate-500 mb-6">Are you sure you want to delete?</p>
+
+                        <div className="flex justify-center gap-4">
+                            <button
+                                onClick={() => setShowDeleteModal(false)}
+                                className="px-6 py-3 border rounded-full"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                onClick={async () => {
+                                    try {
+                                        if (deleteType === 'category') {
+                                            await categoryAPI.deleteCategory(deleteId);
+                                        } else {
+                                            await subcategoryAPI.deleteSubcategory(deleteId);
+                                        }
+                                        fetchData();
+                                        setShowDeleteModal(false);
+                                    } catch (err) {
+                                        console.error(err);
+                                    }
+                                }}
+                                className="px-6 py-3 bg-red-500 text-white rounded-full"
+                            >
+                                Delete
+                            </button>
                         </div>
                     </div>
                 </div>

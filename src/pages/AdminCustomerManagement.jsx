@@ -1,12 +1,35 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { userAPI } from '../services/api';
 
-export default function AdminCustomerManagement({ customers, loading }) {
+export default function AdminCustomerManagement() {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 8;
     const [showAddModal, setShowAddModal] = useState(false);
     const [newUser, setNewUser] = useState({ firstName: '', lastName: '', email: '', role: '' });
+    const hasFetched = useRef(false);
+    const [editUser, setEditUser] = useState(null);
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [userToDelete, setUserToDelete] = useState(null);
 
+    const openEditModal = (user) => {
+        setEditUser(user);
+        setShowEditModal(true);
+    };
+
+    const handleUpdateUser = async () => {
+        try {
+            await userAPI.updateUser(editUser._id, editUser);
+
+            setUsers(prev =>
+                prev.map(u => (u._id === editUser._id ? editUser : u))
+            );
+
+            setShowEditModal(false);
+
+        } catch (err) {
+            console.error("Update Error:", err);
+        }
+    };
 
     const [users, setUsers] = useState([]);
     const [isLoading, setLoading] = useState(true); // ✅ rename
@@ -15,15 +38,9 @@ export default function AdminCustomerManagement({ customers, loading }) {
     const getAllUsers = async () => {
         try {
             const res = await userAPI.getAllUsers();
-            console.log("API RESPONSE 👉", res.data); // 👈 IMPORTANT
+            console.log("API RESPONSE 👉", res.data.data.data); // 👈 IMPORTANT
 
-            setUsers(
-                Array.isArray(res.data)
-                    ? res.data
-                    : Array.isArray(res.data.data)
-                        ? res.data.data
-                        : []
-            );
+            setUsers(res?.data?.data?.data || []);
 
         } catch (err) {
             console.error("Fetch Users Error:", err);
@@ -33,17 +50,17 @@ export default function AdminCustomerManagement({ customers, loading }) {
     };
 
     // ✅ DELETE USER
-    const deleteUser = async (id) => {
-        try {
-            await userAPI.deleteUser(id);
+    // const deleteUser = async (id) => {
+    //     try {
+    //         await userAPI.deleteUser(id);
 
-            // remove from UI
-            setUsers(prev => prev.filter(user => user._id !== id));
+    //         // remove from UI
+    //         setUsers(prev => prev.filter(user => user._id !== id));
 
-        } catch (err) {
-            console.error("Delete Error:", err);
-        }
-    };
+    //     } catch (err) {
+    //         console.error("Delete Error:", err);
+    //     }
+    // };
 
     const handleAddUser = async () => {
         try {
@@ -64,8 +81,42 @@ export default function AdminCustomerManagement({ customers, loading }) {
 
     // ✅ LOAD DATA
     useEffect(() => {
+        if (hasFetched.current) return; // ✅ only one call
+        hasFetched.current = true;
         getAllUsers();
     }, []);
+
+    const toggleStatus = async (user) => {
+        try {
+            await userAPI.updateUser(user._id, {
+                is_active: !user.is_active
+            });
+
+            setUsers(prev =>
+                prev.map(u =>
+                    u._id === user._id ? { ...u, is_active: !u.is_active } : u
+                )
+            );
+
+        } catch (err) {
+            console.error("Toggle Error:", err);
+        }
+    };
+
+    const confirmDeleteUser = (user) => {
+        setUserToDelete(user);
+    };
+
+    const handleDeleteUser = async () => {
+        if (!userToDelete) return;
+        try {
+            await userAPI.deleteUser(userToDelete._id);
+            setUsers(prev => prev.filter(user => user._id !== userToDelete._id));
+            setUserToDelete(null);
+        } catch (err) {
+            console.error("Delete Error:", err);
+        }
+    };
 
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -85,7 +136,7 @@ export default function AdminCustomerManagement({ customers, loading }) {
     const currentCustomers = safeUsers.slice(indexOfFirstItem, indexOfLastItem);
 
     const stats = [
-        { label: 'Verified Profiles', value: customers.length, icon: 'shield_person', progress: 94, color: 'primary' },
+        { label: 'Verified Profiles', value: safeUsers.length, icon: 'shield_person', progress: 94, color: 'primary' },
         { label: 'Acquisition Rate', value: '+18.4%', icon: 'trending_up', progress: 62, color: 'emerald' },
         { label: 'Elite Members', value: '124', icon: 'diamond', progress: 15, color: 'blue' },
         { label: 'Churn Probability', value: '1.2%', icon: 'waves', progress: 8, color: 'rose' },
@@ -176,7 +227,7 @@ export default function AdminCustomerManagement({ customers, loading }) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-                            {currentCustomers.map(customer => {
+                            {/* {currentCustomers.map(customer => {
                                 const userName = customer.name || 'Anonymous Client';
                                 const initials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                                 const colorIndex = userName.length % 5;
@@ -231,6 +282,70 @@ export default function AdminCustomerManagement({ customers, loading }) {
                                                 <span className="material-symbols-outlined text-[18px]">delete</span>
                                             </button>
                                         </div>
+                                    </tr>
+                                );
+                            })} */}
+                            {currentCustomers.map((customer) => {
+                                const fullName = `${customer.first_name || ''} ${customer.last_name || ''}`.trim();
+
+                                return (
+                                    <tr key={customer._id} className="hover:bg-slate-50/50 transition">
+
+                                        {/* ✅ Client Profile (First + Last Name) */}
+                                        <td className="px-10 py-7">
+                                            <p className="font-bold">{fullName || 'No Name'}</p>
+                                        </td>
+
+                                        {/* ✅ Intelligence Details (Email + Username) */}
+                                        <td className="px-10 py-7">
+                                            <p className="text-sm">{customer.email}</p>
+                                            <p className="text-xs text-gray-400">{customer.username}</p>
+                                        </td>
+
+                                        {/* ✅ Registry Date → Phone Number */}
+                                        <td className="px-10 py-7">
+                                            <p>{customer.phonenumber}</p>
+                                        </td>
+
+                                        {/* ✅ Membership Tier → Active/Deactivate Switch */}
+                                        <td className="px-10 py-7 text-center">
+                                            <label className="flex items-center justify-center cursor-not-allowed opacity-50" title="Disabled for now">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={customer.is_active || false}
+                                                    disabled
+                                                    className="sr-only peer"
+                                                />
+                                                <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-green-500 relative">
+                                                    <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition peer-checked:translate-x-5"></div>
+                                                </div>
+                                            </label>
+                                        </td>
+
+                                        {/* ✅ Actions (Update + Delete) */}
+                                        <td className="px-10 py-7 text-center">
+                                            <div className="flex justify-center gap-3">
+
+                                                {/* UPDATE */}
+                                                <button
+                                                    onClick={() => openEditModal(customer)}
+                                                    className="size-10 flex items-center justify-center rounded-xl bg-blue-50 text-blue-500 hover:bg-blue-100 transition-colors cursor-pointer"
+                                                    title="Update User"
+                                                >
+                                                    <span className="material-symbols-outlined text-[18px]">edit</span>
+                                                </button>
+
+                                                {/* DELETE */}
+                                                <button
+                                                    onClick={() => confirmDeleteUser(customer)}
+                                                    className="size-10 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-100 transition-colors cursor-pointer"
+                                                    title="Delete User"
+                                                >
+                                                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                                                </button>
+                                            </div>
+                                        </td>
+
                                     </tr>
                                 );
                             })}
@@ -384,6 +499,141 @@ export default function AdminCustomerManagement({ customers, loading }) {
                                         Create User
                                     </button>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Update User Modal matched with premium theme */}
+            {showEditModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+                    <div className="bg-white dark:bg-obsidian w-full max-w-xl rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/10">
+                        <div className="p-10 relative">
+                            <button
+                                onClick={() => setShowEditModal(false)}
+                                className="absolute top-8 right-8 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                            >
+                                <span className="material-symbols-outlined">close</span>
+                            </button>
+
+                            <div className="flex flex-col items-center text-center mb-10">
+                                <div className="size-16 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 mb-6 shadow-inner border border-blue-500/20">
+                                    <span className="material-symbols-outlined text-[32px]">edit</span>
+                                </div>
+                                <h2 className="text-3xl font-black text-slate-900 dark:text-white leading-tight">Update Profile</h2>
+                                <p className="text-slate-500 dark:text-slate-400 font-medium mt-2">Modify the details for this client profile.</p>
+                            </div>
+
+                            <div className="space-y-6">
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">First Name</label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. Aurelia"
+                                            className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all dark:text-white placeholder:text-slate-300"
+                                            value={editUser.first_name || ''}
+                                            onChange={(e) => setEditUser({ ...editUser, first_name: e.target.value })}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Last Name</label>
+                                        <input
+                                            type="text"
+                                            placeholder="e.g. Sterling"
+                                            className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all dark:text-white placeholder:text-slate-300"
+                                            value={editUser.last_name || ''}
+                                            onChange={(e) => setEditUser({ ...editUser, last_name: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                                    <input
+                                        type="email"
+                                        placeholder="email@theatelier.com"
+                                        className="w-full h-14 px-6 bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all dark:text-white placeholder:text-slate-300"
+                                        value={editUser.email || ''}
+                                        onChange={(e) => setEditUser({ ...editUser, email: e.target.value })}
+                                    />
+                                </div>
+
+                                {/* Form Switch (Enabled) */}
+                                <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10">
+                                    <div className="flex flex-col">
+                                        <span className="text-[12px] font-black text-slate-900 dark:text-white">Active Status</span>
+                                        <span className="text-[10px] font-bold text-slate-400">Toggle whether this user can login or not</span>
+                                    </div>
+                                    <label className="flex items-center justify-center cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={editUser.is_active || false}
+                                            onChange={(e) => setEditUser({ ...editUser, is_active: e.target.checked })}
+                                            className="sr-only peer"
+                                        />
+                                        <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-green-500 relative transition-colors">
+                                            <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all peer-checked:translate-x-5 shadow-sm"></div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div className="flex items-center justify-end gap-6 pt-6">
+                                    <button
+                                        onClick={() => setShowEditModal(false)}
+                                        className="text-xs font-black text-slate-400 hover:text-slate-900 dark:hover:text-white uppercase tracking-widest transition-colors cursor-pointer"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleUpdateUser}
+                                        className="px-10 py-4 bg-blue-500 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-xl shadow-blue-500/20 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                                    >
+                                        Save Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* DELETE CONFIRMATION MODAL */}
+            {userToDelete && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
+                    <div className="bg-white dark:bg-obsidian w-full max-w-md rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-10 duration-500 border border-white/10">
+                        <div className="p-10 relative">
+                            <button
+                                onClick={() => setUserToDelete(null)}
+                                className="absolute top-8 right-8 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                            >
+                                <span className="material-symbols-outlined">close</span>
+                            </button>
+
+                            <div className="flex flex-col items-center text-center mb-8">
+                                <div className="size-16 rounded-full bg-red-500/10 flex items-center justify-center text-red-500 mb-6 shadow-inner border border-red-500/20">
+                                    <span className="material-symbols-outlined text-[32px]">warning</span>
+                                </div>
+                                <h2 className="text-3xl font-black text-slate-900 dark:text-white leading-tight">Delete Profile?</h2>
+                                <p className="text-slate-500 dark:text-slate-400 font-medium mt-3">
+                                    Are you sure you want to permanently remove <strong className="text-slate-900 dark:text-white">{userToDelete.first_name || userToDelete.email}</strong>? This action cannot be undone.
+                                </p>
+                            </div>
+
+                            <div className="flex items-center gap-4 pt-4">
+                                <button
+                                    onClick={() => setUserToDelete(null)}
+                                    className="flex-1 py-4 bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 rounded-full text-xs font-black uppercase tracking-widest hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleDeleteUser}
+                                    className="flex-1 py-4 bg-red-500 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-xl shadow-red-500/20 hover:bg-red-600 active:scale-95 transition-all cursor-pointer"
+                                >
+                                    Delete
+                                </button>
                             </div>
                         </div>
                     </div>

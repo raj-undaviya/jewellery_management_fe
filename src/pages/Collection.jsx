@@ -1,8 +1,8 @@
 import { useState, useEffect, useContext } from 'react';
 import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { WishlistContext } from '../context/WishlistContext';
 import { CartContext } from '../context/CartContext';
+import { categoryAPI, productAPI, subcategoryAPI } from '../services/api';
 
 export default function Collection() {
     const { categoryName } = useParams();
@@ -13,6 +13,8 @@ export default function Collection() {
     const { addToWishlist, removeFromWishlist, wishlist } = useContext(WishlistContext);
     const { addToCart } = useContext(CartContext);
     const location = useLocation();
+    const [subcategories, setSubcategories] = useState([]);
+    const [selectedSubcategory, setSelectedSubcategory] = useState('');
 
     const [searchKeyword, setSearchKeyword] = useState('');
 
@@ -32,8 +34,8 @@ export default function Collection() {
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const { data } = await axios.get('/api/categories');
-                setAllCategories(data);
+                const { data } = await categoryAPI.getAllCategories();
+                setAllCategories(res.data.data || res.data);
             } catch (err) {
                 console.error("Could not fetch categories", err);
             }
@@ -41,53 +43,101 @@ export default function Collection() {
         fetchCategories();
     }, []);
 
+    useEffect(() => {
+        const fetchSubcategories = async () => {
+            try {
+                if (!categoryName || categoryName === 'all') {
+                    setSubcategories([]);
+                    return;
+                }
+
+                const catRes = await categoryAPI.getAllCategories();
+                const categories = catRes.data.data || catRes.data;
+
+                const selectedCategory = categories.find(
+                    (c) => c.name.toLowerCase() === categoryName.toLowerCase()
+                );
+
+                if (!selectedCategory) return;
+
+                // ✅ Subcategory API call
+                const subRes = await subcategoryAPI.getAllSubcategories();
+                const allSubs = subRes.data.data || subRes.data;
+
+                // ✅ Filter by categoryId
+                const filteredSubs = allSubs.filter(
+                    (sub) => sub.categoryId === selectedCategory._id
+                );
+
+                setSubcategories(filteredSubs);
+            } catch (err) {
+                console.error("Subcategory error", err);
+            }
+        };
+
+        fetchSubcategories();
+    }, [categoryName]);
+
     // Fetch products
     useEffect(() => {
         const fetchProducts = async () => {
             setLoading(true);
             try {
-                let endpoint = '/api/products';
-                const queryParams = new URLSearchParams(location.search);
-                
+                let queryParams = new URLSearchParams();
+
+                // ✅ Category filter
                 if (!isAllCollection) {
-                    try {
-                        const { data: categories } = await axios.get('/api/categories');
-                        const category = categories.find(c => c.name.toLowerCase() === categoryName.toLowerCase());
-                        if (category) {
-                            queryParams.set('category', category._id);
-                        } else {
-                            const searchStr = categoryName.endsWith('s') ? categoryName.slice(0, -1) : categoryName;
-                            queryParams.set('keyword', searchStr);
-                        }
-                    } catch (catErr) {
-                        queryParams.set('keyword', categoryName);
+                    const categoriesRes = await categoryAPI.getAllCategories();
+                    const categories = categoriesRes.data;
+
+                    const category = categories.find(
+                        (c) => c.name.toLowerCase() === categoryName.toLowerCase()
+                    );
+
+                    if (category) {
+                        queryParams.set('category', category._id);
+                    } else {
+                        const searchStr = categoryName.endsWith('s')
+                            ? categoryName.slice(0, -1)
+                            : categoryName;
+
+                        queryParams.set('keyword', searchStr);
                     }
                 }
-                
+
+                // ✅ Search filter
                 if (searchKeyword) {
                     queryParams.set('keyword', searchKeyword);
                 }
 
-                const queryString = queryParams.toString();
-                if (queryString) {
-                    endpoint += `?${queryString}`;
+                // ✅ Subcategory filter
+                if (selectedSubcategory) {
+                    queryParams.set('subcategory', selectedSubcategory);
                 }
 
-                const { data } = await axios.get(endpoint);
+                // ✅ Final API call
+                const queryString = queryParams.toString();
+                const { data } = await productAPI.getAllProducts(
+                    queryString ? `?${queryString}` : ''
+                );
+
                 const fallbackImages = [
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuD6bWea0Zgb2HYoemvzCZnzynhO4NzSlRI1BFzeAFoApqsToDOB50WvNJpVeAccfqYLHzHyRe6Pb-_I3wwJ7BpYqOxQvoHSIKTkBsF9mhX8_ZkQk2zT3svVOJxW1qX1YDY4u0P1ww22OV0CxEWs0WokTtzyD3CuGyuMhIgKxKiagrFglwmRYCUxuvyQY2sd5_yLhxPViliBOVd_PRvflQ-SziPmwnUwaQl34EAB_hUcd84DwRTu81rv1p3hA634aSjztMmWjqjHmFk',
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuDySQg41uC0wmqlWQaiRnwu1qC19g0hfp9-93-9T_x1wDRMuw4EFgKGUa8XGyWTmz7YsV6yvdwAcWmvs0NPrnqKkyBWYumtT1_lFHnUgWrc9z90Zhzy-8oSvsCJweCCj3mUmqqTV_mlRAK2HvJyN13eAdIED4nfUlmyeIk_ZYgkJYHkrbHibLUYTTiB3y3qyS9yD1aVie8hUIeGUxC5a3rMe2bW8F3DdYiyMj8rBNaxbrWq056HpcbCTlol8_3xHUzBq_Y7jNSTbSo',
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuBaMkGTPdij4188VIXr2i2838G3AnjVWV2oL-GJy2BV5Cs8KGZdHgdCxQaDXUXrHlK-DjIxq_3vUMyfDREOxulil3pqm-SrjATTKkB2L5BnT3XJlMksp9GTrUAyJm7JvfhNIiFMupsQn5rcWVpkQVcvOyQPZuf0tRLnXaWj3bAvFp17O4u78xcRJ5UJnsavAcbCl2OKOOkjR7xbGXumbshom3Pvo3752AYqoGhOFTMLUPGPN6smvNJXmcjW9pgGOkwDmuzet-ZdWFI'
+                    'https://via.placeholder.com/300',
+                    'https://via.placeholder.com/300',
+                    'https://via.placeholder.com/300'
                 ];
 
                 let enhancedProducts = data.map((p, idx) => ({
                     ...p,
-                    image: p.images && p.images.length > 0 ? p.images[0] : fallbackImages[idx % fallbackImages.length],
+                    image:
+                        p.images && p.images.length > 0
+                            ? p.images[0]
+                            : fallbackImages[idx % fallbackImages.length],
                     collection: p.categoryId?.name || displayCategory,
                     isNew: idx === 0
                 }));
 
-                // Sort functionality
+                // ✅ Sorting
                 if (sortBy === 'Price: Low to High') {
                     enhancedProducts.sort((a, b) => a.price - b.price);
                 } else if (sortBy === 'Price: High to Low') {
@@ -96,13 +146,14 @@ export default function Collection() {
 
                 setProducts(enhancedProducts);
             } catch (err) {
-                console.error('Failed to fetch products from API.', err);
+                console.error('Failed to fetch products', err);
             } finally {
                 setLoading(false);
             }
         };
+
         fetchProducts();
-    }, [categoryName, location.search, sortBy, searchKeyword]);
+    }, [categoryName, sortBy, searchKeyword]);
 
     if (loading) return <div className="p-20 text-center font-bold text-[#f97316] animate-pulse bg-[#1f1915] min-h-screen">Loading {pageTitle}...</div>;
 
@@ -129,35 +180,34 @@ export default function Collection() {
                     <h3 className="text-lg font-bold text-[#b5aba6] mb-4">Sort by</h3>
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-6 md:gap-8 border-b border-[#362b25] flex-grow">
-                            <Link 
-                                to="/collection/all" 
-                                className={`pb-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${
-                                    isAllCollection 
-                                    ? 'text-[#f97316] border-[#f97316]' 
+                            <Link
+                                to="/collection/all"
+                                className={`pb-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${isAllCollection
+                                    ? 'text-[#f97316] border-[#f97316]'
                                     : 'text-[#877a73] border-transparent hover:text-[#c4b9b3]'
-                                }`}
+                                    }`}
                             >
                                 All Items ({products.length})
                             </Link>
                             {allCategories.map(cat => (
-                                <Link 
-                                    key={cat._id} 
-                                    to={`/collection/${cat.name.toLowerCase()}`} 
-                                    className={`pb-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${
-                                        categoryName?.toLowerCase() === cat.name.toLowerCase() 
-                                        ? 'text-[#f97316] border-[#f97316]' 
+                                <Link
+                                    key={cat._id}
+                                    to={`/collection/${cat.name.toLowerCase()}`}
+                                    className={`pb-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${categoryName?.toLowerCase() === cat.name.toLowerCase()
+                                        ? 'text-[#f97316] border-[#f97316]'
                                         : 'text-[#877a73] border-transparent hover:text-[#c4b9b3]'
-                                    }`}
+                                        }`}
                                 >
                                     {cat.name}
                                 </Link>
                             ))}
+
                         </div>
                         <div className="w-full md:w-[260px] flex-shrink-0">
                             <div className="relative">
-                                <input 
-                                    type="text" 
-                                    placeholder="Search jewelry..." 
+                                <input
+                                    type="text"
+                                    placeholder="Search jewelry..."
                                     value={searchKeyword}
                                     onChange={(e) => setSearchKeyword(e.target.value)}
                                     className="w-full bg-[#36281e] text-white placeholder-[#877a73] py-2.5 px-4 rounded focus:outline-none focus:ring-1 focus:ring-[#f97316] text-[13px] border-none"
@@ -166,6 +216,33 @@ export default function Collection() {
                         </div>
                     </div>
                 </div>
+
+                {subcategories.length > 0 && (
+                    <div className="flex gap-4 mt-4 flex-wrap">
+                        <button
+                            onClick={() => setSelectedSubcategory('')}
+                            className={`px-4 py-1 rounded text-sm ${selectedSubcategory === ''
+                                ? 'bg-[#f97316] text-white'
+                                : 'bg-[#36281e] text-[#a39a96]'
+                                }`}
+                        >
+                            All
+                        </button>
+
+                        {subcategories.map((sub) => (
+                            <button
+                                key={sub._id}
+                                onClick={() => setSelectedSubcategory(sub._id)}
+                                className={`px-4 py-1 rounded text-sm ${selectedSubcategory === sub._id
+                                    ? 'bg-[#f97316] text-white'
+                                    : 'bg-[#36281e] text-[#a39a96]'
+                                    }`}
+                            >
+                                {sub.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {/* Product Grid */}
                 {products.length === 0 ? (
@@ -208,12 +285,12 @@ export default function Collection() {
                                         <h3 className="text-white font-bold text-[14px] mb-1.5 leading-snug hover:text-[#f97316] transition-colors">{product.name}</h3>
                                     </Link>
                                     <p className="text-[#f97316] font-bold text-[17px] mt-auto mb-4">₹{(product.price || 0).toLocaleString()}</p>
-                                    
+
                                     <div className="flex flex-col gap-2 mt-auto">
                                         <Link to={`/product/${product._id}`} className="w-full py-2.5 bg-[#1c1613] hover:bg-black text-[#f1f1f1] text-[13px] font-bold text-center rounded transition-colors">
                                             View Details
                                         </Link>
-                                        <button 
+                                        <button
                                             onClick={() => addToCart(product._id)}
                                             className="w-full py-2.5 bg-[#f97316] hover:bg-[#ea580c] text-white text-[13px] font-bold rounded flex items-center justify-center gap-2 transition-colors"
                                         >

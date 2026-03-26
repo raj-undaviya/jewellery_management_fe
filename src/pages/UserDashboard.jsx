@@ -1,14 +1,13 @@
 import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import { environment } from '../environment';
 
 export default function UserDashboard() {
     const { user, logout } = useContext(AuthContext);
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const API_BASE_URL = environment.apiBaseUrl;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 
 

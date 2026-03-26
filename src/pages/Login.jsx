@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const { login, adminLogin } = useContext(AuthContext);
+    const { login } = useContext(AuthContext);
     const navigate = useNavigate();
     const [showSuccess, setShowSuccess] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,27 +16,24 @@ export default function Login() {
         e.preventDefault();
         setIsSubmitting(true);
 
-        // ✅ 1. Try normal user login
-        let result = await login(email, password);
+        const result = await login(email, password);
 
-        // ✅ 2. Agar fail hua to admin login try karo
         if (!result.success) {
-            result = await adminLogin(email, password);
+            alert(result.message);
+            setIsSubmitting(false);
+            return;
         }
 
-        if (result.success) {
-            const role = localStorage.getItem('role');
+        // ✅ role directly from localStorage (string)
+        const role = localStorage.getItem('role');
 
-            console.log("ROLE:", role);
+        console.log("ROLE:", role);
 
-            if (role === 'Admin') {
-                navigate('/admin', { replace: true });
-            } else {
-                navigate(from, { replace: true });
-            }
-
+        // ✅ ROLE BASED REDIRECT
+        if (role === 'Admin') {
+            navigate('/admin');
         } else {
-            alert(result.message);
+            navigate('/', { replace: true }); // user home
         }
 
         setIsSubmitting(false);

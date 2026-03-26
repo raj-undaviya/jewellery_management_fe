@@ -7,6 +7,7 @@ export const WishlistContext = createContext();
 export const WishlistProvider = ({ children }) => {
     const [wishlist, setWishlist] = useState({ items: [] });
     const { user } = useContext(AuthContext);
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
     useEffect(() => {
         if (user) {
@@ -18,7 +19,7 @@ export const WishlistProvider = ({ children }) => {
 
     const fetchWishlist = async () => {
         try {
-            const res = await axios.get('/api/wishlist', {
+            const res = await axios.get(`${API_BASE_URL}/wishlist`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             // According to standard models, it might be an array or an object with items.
@@ -41,7 +42,7 @@ export const WishlistProvider = ({ children }) => {
             return;
         }
         try {
-            const res = await axios.post('/api/wishlist', { productId }, {
+            const res = await axios.post(`${API_BASE_URL}/wishlist/add-wishlist`, { productId }, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             if (Array.isArray(res.data)) {
@@ -60,7 +61,7 @@ export const WishlistProvider = ({ children }) => {
     const removeFromWishlist = async (productId) => {
         if (!user) return;
         try {
-            const res = await axios.delete(`/api/wishlist/${productId}`, {
+            const res = await axios.delete(`${API_BASE_URL}/wishlist/delete/${productId}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             if (Array.isArray(res.data)) {

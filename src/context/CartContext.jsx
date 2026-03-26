@@ -1,7 +1,6 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from './AuthContext';
-import { environment } from '../environment';
 
 export const CartContext = createContext();
 
@@ -9,7 +8,8 @@ export const CartProvider = ({ children }) => {
     const [cart, setCart] = useState({ items: [] });
     const { user } = useContext(AuthContext);
 
-    const API_BASE_URL = environment.apiBaseUrl;
+    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 
     const authHeader = {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
