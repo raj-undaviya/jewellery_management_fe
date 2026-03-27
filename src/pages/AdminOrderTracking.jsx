@@ -22,7 +22,7 @@ export default function AdminOrderTracking() {
             const token = localStorage.getItem('token');
             const config = { headers: { Authorization: `Bearer ${token}` } };
             // Fetch all orders and find the specific one by ID since there is no single-order API route
-            const { data } = await axios.get(`${API_BASE_URL}/order/`, config);
+            const { data } = await axios.get(`${API_BASE_URL}/orders/`, config);
             const foundOrder = data.find(o => o._id === id);
 
             if (foundOrder) {

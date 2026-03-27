@@ -132,12 +132,16 @@ export default function Header() {
                             </button>
                             <div className="absolute right-0 top-full mt-2 w-48 bg-background-dark rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col overflow-hidden border border-white/10">
                                 <div className="px-4 py-3 border-b border-white/10">
-                                    <p className="text-sm font-bold truncate text-white">{user.name}</p>
+                                    <p className="text-sm font-bold truncate text-white">{user.username}</p>
                                     <p className="text-xs text-slate-400 truncate">{user.email}</p>
                                 </div>
-                                {user.role === 'Admin' && (
+                                {user.role === 'Admin' ? (
                                     <Link to="/admin" className="px-4 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-primary transition-colors flex items-center gap-2">
                                         <span className="material-symbols-outlined text-sm">dashboard_customize</span> Admin Panel
+                                    </Link>
+                                ) : (
+                                    <Link to="/profile" className="px-4 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-primary transition-colors flex items-center gap-2">
+                                        <span className="material-symbols-outlined text-sm">person</span> Profile
                                     </Link>
                                 )}
                                 <Link to="/orders/history" className="px-4 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-primary transition-colors flex items-center gap-2">

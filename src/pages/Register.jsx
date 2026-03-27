@@ -10,7 +10,7 @@ export default function Register() {
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    
+
     const [showSuccess, setShowSuccess] = useState(false);
     const { register } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -22,7 +22,7 @@ export default function Register() {
             return;
         }
         const fullName = `${firstName} ${lastName}`;
-        const result = await register(fullName, email, phone, password);
+        const result = await register(fullName, email, username, phone, password);
         if (result.success) {
             setShowSuccess(true);
         } else {

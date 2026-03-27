@@ -1,31 +1,59 @@
 import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
+import { orderAPI, addressAPI } from '../services/api';
 
 export default function UserDashboard() {
     const { user, logout } = useContext(AuthContext);
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
-
-    const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
-
+    const storedUser = user || JSON.parse(localStorage.getItem('user'));
+    const [addresses, setAddresses] = useState([]);
 
     useEffect(() => {
         const fetchOrders = async () => {
             try {
-                const { data } = await axios.get(`${API_BASE_URL}/order/`, {
-                    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-                });
-                setOrders(data.slice(0, 3)); // Only show recent 3 orders
+                const { data } = await orderAPI.getAllOrders();
+
+                const userId = storedUser?._id;
+
+                const userOrders = data.filter(order =>
+                    order.userId === userId ||
+                    order.user?._id === userId
+                );
+
+                setOrders(userOrders.slice(0, 3));
             } catch (err) {
                 console.error("Failed to fetch orders", err);
             } finally {
                 setLoading(false);
             }
         };
-        fetchOrders();
-    }, []);
+
+        if (storedUser?._id) fetchOrders();
+    }, [storedUser]);
+
+    // ✅ ADDRESSES
+    useEffect(() => {
+        const fetchAddresses = async () => {
+            try {
+                const { data } = await addressAPI.getAllAddresses();
+
+                const userId = storedUser?._id;
+
+                const userAddresses = data.filter(addr =>
+                    addr.userId === userId ||
+                    addr.user?._id === userId
+                );
+
+                setAddresses(userAddresses);
+            } catch (err) {
+                console.error("Failed to fetch addresses", err);
+            }
+        };
+
+        if (storedUser?._id) fetchAddresses();
+    }, [storedUser]);
 
     // Helper to format date
     const formatDate = (dateString) => {
@@ -43,14 +71,18 @@ export default function UserDashboard() {
                     <div className="relative shrink-0">
                         <div className="w-32 h-32 rounded-full border-4 border-[#1c1614] overflow-hidden bg-[#e0ceb1]">
                             {/* Placeholder matching the image */}
-                            <img src="https://i.ibb.co/q1tPq01/avatar-placeholder.png" alt="Avatar" className="w-full h-full object-cover" onError={(e) => { e.target.onerror = null; e.target.src = "https://ui-avatars.com/api/?name=" + (user?.name || 'User') + "&background=e0ceb1&color=5c411c" }} />
+                            <img
+                                src={`https://ui-avatars.com/api/?name=${storedUser?.first_name}+${storedUser?.last_name}&background=e0ceb1&color=5c411c`}
+                            />
                         </div>
                         <div className="absolute bottom-2 right-2 w-5 h-5 bg-[#10b981] border-2 border-[#1c1614] rounded-full"></div>
                     </div>
 
                     {/* Info */}
                     <div className="flex-1 text-center md:text-left pt-2">
-                        <h1 className="text-3xl font-bold text-white mb-4">Welcome back, {user?.name || 'Priya Sharma'}</h1>
+                        <h1>
+                            Welcome back, {storedUser?.first_name} {storedUser?.last_name}
+                        </h1>
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
                             <span className="bg-[#f97316]/10 text-[#ea580c] text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded text-opacity-90">Premium Gold Member</span>
                             <span className="flex items-center gap-1.5 text-[#a39a96] text-[13px] font-medium">
@@ -159,7 +191,7 @@ export default function UserDashboard() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {/* Default Address */}
-                                <div className="bg-[#2a211c] border-2 border-[#ea580c] rounded-xl p-6 relative shadow-lg">
+                                {/* <div className="bg-[#2a211c] border-2 border-[#ea580c] rounded-xl p-6 relative shadow-lg">
                                     <span className="absolute top-5 right-5 material-symbols-outlined text-[#ea580c]">check_circle</span>
                                     <div className="flex items-center gap-3 mb-3">
                                         <h3 className="text-white font-bold text-[16px]">Home</h3>
@@ -173,8 +205,6 @@ export default function UserDashboard() {
                                         <button className="text-[#8b92c4] text-[12px] font-bold hover:text-white transition-colors cursor-pointer">Delete</button>
                                     </div>
                                 </div>
-
-                                {/* Office Address */}
                                 <div className="bg-[#2a211c] border border-[#362b25] rounded-xl p-6 shadow-md hover:border-[#362b25]/80 transition-colors">
                                     <div className="flex items-center gap-3 mb-3">
                                         <h3 className="text-white font-bold text-[16px]">Office</h3>
@@ -186,7 +216,25 @@ export default function UserDashboard() {
                                         <button className="text-[#8b92c4] text-[12px] font-bold hover:text-white transition-colors cursor-pointer">Edit</button>
                                         <button className="text-[#8b92c4] text-[12px] font-bold hover:text-white transition-colors cursor-pointer">Delete</button>
                                     </div>
-                                </div>
+                                </div> */}
+                                {addresses.length === 0 ? (
+                                    <p className="text-gray-400">No addresses found</p>
+                                ) : (
+                                    addresses.map((addr) => (
+                                        <div key={addr._id} className="bg-[#2a211c] border rounded-xl p-6">
+                                            <h3 className="text-white font-bold">{addr.type || 'Address'}</h3>
+
+                                            <p className="text-[#a39a96] text-sm">
+                                                {addr.addressLine1}, {addr.city}, {addr.state} - {addr.pincode}
+                                            </p>
+
+                                            <div className="flex gap-4 mt-3">
+                                                <button>Edit</button>
+                                                <button>Delete</button>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
                             </div>
                         </div>
                     </div>

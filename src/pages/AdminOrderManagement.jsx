@@ -40,6 +40,7 @@ export default function AdminOrderManagement({ orders, loading, updateOrderStatu
         updateOrderStatus(id, { order_status: status });
     };
 
+
     const validate = () => {
         let newErrors = {};
 
@@ -66,7 +67,6 @@ export default function AdminOrderManagement({ orders, loading, updateOrderStatu
 
         await orderAPI.deleteOrder(id);
     };
-
 
     return (
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">

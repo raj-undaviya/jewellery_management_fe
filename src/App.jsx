@@ -44,7 +44,7 @@ function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order-confirmation" element={<OrderConfirmation />} />
           <Route path="/orders/history" element={<OrderHistory />} />
-          <Route path="/dashboard" element={<UserDashboard />} />
+          <Route path="/profile" element={<UserDashboard />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/collection/:categoryName" element={<Collection />} />
           <Route path="/product/:id" element={<ProductDetail />} />

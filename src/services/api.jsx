@@ -94,7 +94,7 @@ export const orderAPI = {
     getAllOrders: () => apiClient.get('/orders/'),
     addOrder: (data) => apiClient.post('/order/add-order', data),
     getOrderById: (id) => apiClient.get(`/order/${id}`),
-    updateOrderStatus: (id, data) => apiClient.put(`/order/update/${id}/status`, data),
+    updateOrderStatus: (id, data) => apiClient.put(`/orders/${id}/status`, data),
     deleteOrder: (id) => apiClient.delete(`/order/delete/${id}`),
 };
 

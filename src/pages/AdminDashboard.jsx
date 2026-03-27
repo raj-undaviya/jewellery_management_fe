@@ -43,6 +43,35 @@ export default function AdminDashboard() {
     const [inventoryCurrentPage, setInventoryCurrentPage] = useState(1);
     const inventoryItemsPerPage = 10;
 
+    const [payments, setPayments] = useState([]);
+    const [appointments, setAppointments] = useState([]);
+    const [salesReport, setSalesReport] = useState([]);
+    const [stats, setStats] = useState({});
+
+    const calculateDashboardStats = (orders, users, payments, appointments) => {
+        // Total Revenue
+        const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+
+        // Today Revenue
+        const today = new Date().toDateString();
+        const todayRevenue = payments
+            .filter(p => new Date(p.createdAt).toDateString() === today)
+            .reduce((sum, p) => sum + (p.amount || 0), 0);
+
+        // Active Customers
+        const activeCustomers = users.length;
+
+        // Active Bookings
+        const activeBookings = appointments.length;
+
+        setStats({
+            totalRevenue,
+            todayRevenue,
+            activeCustomers,
+            activeBookings
+        });
+    };
+
     useEffect(() => {
         if (authLoading) return;
         if (!user || user.role !== 'Admin') {
@@ -54,43 +83,38 @@ export default function AdminDashboard() {
     }, [user, navigate, activeTab, authLoading]);
 
     // High Fidelity Dummy Data
-    const dummyStats = {
-        totalRevenue: { value: '₹1,284,500', growth: '+12%', icon: 'payments' },
-        todayRevenue: { value: '₹42,390', growth: '+8%', icon: 'savings' },
-        activeCustomers: { value: '1,402', status: 'Static', icon: 'groups' },
-        activeBookings: { value: '28', status: '4 New', icon: 'event_available' }
+    const dynamicStats = {
+        totalRevenue: {
+            value: `₹${stats.totalRevenue || 0}`,
+            growth: '+12%',
+            icon: 'payments'
+        },
+        todayRevenue: {
+            value: `₹${stats.todayRevenue || 0}`,
+            growth: '+8%',
+            icon: 'savings'
+        },
+        activeCustomers: {
+            value: stats.activeCustomers || 0,
+            status: 'Live',
+            icon: 'groups'
+        },
+        activeBookings: {
+            value: stats.activeBookings || 0,
+            status: 'Live',
+            icon: 'event_available'
+        }
     };
-
-    const dummyAppointments = [
-        { id: 1, name: 'Amara Singh', service: 'Diamond Consultation', time: '14:30', status: 'TODAY', image: 'https://i.pravatar.cc/150?u=1' },
-        { id: 2, name: 'Rohan Mehta', service: 'Custom Ring Fitting', time: '16:00', status: 'TODAY', image: 'https://i.pravatar.cc/150?u=2' },
-        { id: 3, name: 'Elena Petrova', service: 'Watch Servicing', time: '09:30', status: 'TOMORROW', image: 'https://i.pravatar.cc/150?u=3' },
-        { id: 4, name: 'David Chen', service: 'Gift Selection', time: '11:00', status: 'TOMORROW', image: 'https://i.pravatar.cc/150?u=4' },
-        { id: 5, name: 'Sophie Turner', service: 'Necklace Valuation', time: '14:00', status: 'TOMORROW', image: 'https://i.pravatar.cc/150?u=5' }
-    ];
-
-    const dummyLatestOrders = [
-        { id: '#RJ-9021', customer: 'Aarav Patel', status: 'DELIVERED', value: '₹12,400' },
-        { id: '#RJ-9022', customer: 'Sanya Mirza', status: 'PROCESSING', value: '₹8,950' },
-        { id: '#RJ-9023', customer: 'Vikram Rao', status: 'SHIPPED', value: '₹22,000' },
-        { id: '#RJ-9024', customer: 'Maya Joshi', status: 'DELIVERED', value: '₹5,200' },
-        { id: '#RJ-9025', customer: 'Neil Kumar', status: 'PENDING', value: '₹14,750' }
-    ];
-
-    const dummyLatestPayments = [
-        { id: 'TXN-482910', method: 'Visa Ending 4291', amount: '₹4,500.00', status: 'success' },
-        { id: 'TXN-482911', method: 'Bank Transfer', amount: '₹18,200.00', status: 'success' },
-        { id: 'TXN-482912', method: 'Apple Pay', amount: '₹1,250.00', status: 'success' },
-        { id: 'TXN-482913', method: 'MasterCard 8821', amount: '₹6,800.00', status: 'warning' },
-        { id: 'TXN-482914', method: 'Internal Credit', amount: '₹950.00', status: 'success' }
-    ];
 
     const fetchData = async (tab) => {
         setLoading(true);
         try {
             if (tab === 'orders') {
-                const { data } = await orderAPI.getAllOrders();
-                setOrders(data.data);
+                const res = await orderAPI.getAllOrders();
+
+                const ordersData = res?.data?.data;
+
+                setOrders(Array.isArray(ordersData) ? ordersData : []);
             } else if (tab === 'products' || tab === 'inventory') {
                 try {
                     const [productsRes, categoriesRes] = await Promise.all([
@@ -112,13 +136,73 @@ export default function AdminDashboard() {
                     orderAPI.getAllOrders(),
                     userAPI.getAllUsers()
                 ]);
-                if (ordersRes.status === 'fulfilled') setOrders(
-                    Array.isArray(ordersRes.value.data?.data)
-                        ? ordersRes.value.data.data
-                        : []
-                );
-                if (usersRes.status === 'fulfilled') setCustomers(Array.isArray(usersRes.value.data) ? usersRes.value.data : usersRes.value.data.data || []);
+
+                // ✅ ORDERS FIX
+                if (ordersRes.status === 'fulfilled') {
+                    const ordersData = ordersRes.value?.data?.data;
+
+                    setOrders(Array.isArray(ordersData) ? ordersData : []);
+                }
+
+                // ✅ USERS FIX
+                if (usersRes.status === 'fulfilled') {
+                    const usersData = usersRes.value?.data?.data;
+
+                    setCustomers(Array.isArray(usersData) ? usersData : []);
+                }
+                else if (tab === 'dashboard') {
+                    const [
+                        ordersRes,
+                        usersRes,
+                        paymentsRes,
+                        appointmentsRes,
+                        salesRes
+                    ] = await Promise.allSettled([
+                        orderAPI.getAllOrders(),
+                        userAPI.getAllUsers(),
+                        paymentAPI.getHistory(),
+                        appointmentAPI.getAllAppointments(),
+                        reportAPI.getProductSales()
+                    ]);
+
+                    // ORDERS
+                    let ordersData = [];
+                    if (ordersRes.status === 'fulfilled') {
+                        ordersData = ordersRes.value?.data?.data || [];
+                        setOrders(ordersData);
+                    }
+
+                    // USERS
+                    let usersData = [];
+                    if (usersRes.status === 'fulfilled') {
+                        usersData = usersRes.value?.data?.data || [];
+                        setCustomers(usersData);
+                    }
+
+                    // PAYMENTS
+                    let paymentsData = [];
+                    if (paymentsRes.status === 'fulfilled') {
+                        paymentsData = paymentsRes.value?.data?.data || [];
+                        setPayments(paymentsData);
+                    }
+
+                    // APPOINTMENTS
+                    let appointmentsData = [];
+                    if (appointmentsRes.status === 'fulfilled') {
+                        appointmentsData = appointmentsRes.value?.data?.data || [];
+                        setAppointments(appointmentsData);
+                    }
+
+                    // SALES REPORT
+                    if (salesRes.status === 'fulfilled') {
+                        setSalesReport(salesRes.value?.data?.data || []);
+                    }
+
+                    // ✅ CALCULATIONS
+                    calculateDashboardStats(ordersData, usersData, paymentsData, appointmentsData);
+                }
             }
+
         } catch (error) {
             console.error(`Failed to fetch ${tab} data:`, error);
         } finally {
@@ -126,13 +210,21 @@ export default function AdminDashboard() {
         }
     };
 
-    const updateOrderStatus = async (orderId, newStatus) => {
+    const updateOrderStatus = async (id, updatedData) => {
         try {
-            await orderAPI.updateOrderStatus(orderId, { orderStatus: newStatus });
-            fetchData('orders');
-        } catch (error) {
-            console.error('Failed to update order status:', error);
-            alert('Error updating order status: ' + (error.response?.data?.message || error.message));
+            await orderAPI.updateOrderStatus(id, updatedData);
+
+            // ✅ UI instant update (no reload needed)
+            setOrders((prev) =>
+                prev.map((order) =>
+                    order._id === id
+                        ? { ...order, order_status: updatedData.order_status }
+                        : order
+                )
+            );
+
+        } catch (err) {
+            console.error("Status update failed", err);
         }
     };
 
@@ -256,6 +348,14 @@ export default function AdminDashboard() {
         setShowCategoryModal(true);
     };
 
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('role');
+
+        navigate('/login'); // ya '/'
+    };
+
     if (authLoading) return <div className="min-h-screen flex items-center justify-center text-primary font-bold bg-background-light dark:bg-background-dark">Verifying Access...</div>;
     if (!user || user.role !== 'Admin') return null;
 
@@ -344,7 +444,6 @@ export default function AdminDashboard() {
                                     <span className={`text-sm ${activeTab === 'appointments' ? 'font-black' : 'font-bold'}`}>Appointments</span>
                                     {activeTab === 'appointments' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
                                 </button>
-
                                 <button onClick={() => setActiveTab('policies')} className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group ${activeTab === 'policies' ? 'bg-primary/5 text-primary' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}>
                                     <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'policies' ? 'text-primary fill-1' : ''}`}>gavel</span>
                                     <span className={`text-sm ${activeTab === 'policies' ? 'font-black' : 'font-bold'}`}>Policies</span>
@@ -359,6 +458,15 @@ export default function AdminDashboard() {
                                     <span className={`material-symbols-outlined text-[22px] transition-transform group-hover:scale-110 ${activeTab === 'reports' ? 'text-primary fill-1' : ''}`}>analytics</span>
                                     <span className={`text-sm ${activeTab === 'reports' ? 'font-black' : 'font-bold'}`}>Reports</span>
                                     {activeTab === 'reports' && <div className="ml-auto size-1.5 rounded-full bg-primary shadow-sm"></div>}
+                                </button>
+                                <button
+                                    onClick={handleLogout}
+                                    className="flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all cursor-pointer group text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600"
+                                >
+                                    <span className="material-symbols-outlined text-[22px] transition-transform group-hover:scale-110">
+                                        logout
+                                    </span>
+                                    <span className="text-sm font-semibold">Logout</span>
                                 </button>
                             </nav>
 
@@ -410,7 +518,7 @@ export default function AdminDashboard() {
 
                                         {/* Refined Stats Grid (Image 2 Style) */}
                                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                            {Object.entries(dummyStats).map(([key, stat]) => (
+                                            {Object.entries(dynamicStats).map(([key, stat]) => (
                                                 <div key={key} className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all group cursor-pointer relative overflow-hidden">
                                                     <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-[80px] -mr-12 -mt-12 group-hover:scale-150 transition-transform duration-700"></div>
                                                     <div className="flex justify-between items-start mb-8 relative z-10">
@@ -441,12 +549,12 @@ export default function AdminDashboard() {
                                                 </div>
                                                 <div className="h-64 relative flex items-end justify-between px-4 pb-2">
                                                     {/* Simulated Chart Bars */}
-                                                    {[45, 60, 40, 85, 55, 75, 50, 90].map((height, i) => (
+                                                    {salesReport.map((item, i) => (
                                                         <div key={i} className="flex flex-col items-center gap-3 w-full">
                                                             <div className="w-8 rounded-t-xl bg-slate-100 dark:bg-white/5 relative group cursor-pointer overflow-hidden" style={{ height: '140px' }}>
-                                                                <div className="absolute bottom-0 left-0 right-0 bg-primary/20 group-hover:bg-primary transition-all duration-500 rounded-t-xl" style={{ height: `${height}%` }}></div>
+                                                                <div className="absolute bottom-0 left-0 right-0 bg-primary/20 group-hover:bg-primary transition-all duration-500 rounded-t-xl" style={{ height: `${item.totalSales}%` }}></div>
                                                             </div>
-                                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'][i]}</span>
+                                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{item.month}</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -456,17 +564,17 @@ export default function AdminDashboard() {
                                             <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm">
                                                 <div className="flex items-center justify-between mb-8">
                                                     <h4 className="text-xl font-black text-slate-900 dark:text-white">Appointments</h4>
-                                                    <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
+                                                    <button onClick={() => setActiveTab('appointments')} className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
                                                 </div>
                                                 <div className="space-y-6">
-                                                    {dummyAppointments.map(item => (
+                                                    {appointments.slice(0, 5).map(item => (
                                                         <div key={item.id} className="flex items-center justify-between group cursor-pointer">
                                                             <div className="flex items-center gap-4">
                                                                 <div className="size-12 rounded-full border-2 border-slate-100 dark:border-white/10 p-0.5 group-hover:border-primary transition-all">
                                                                     <img className="size-full rounded-full object-cover" src={item.image} alt={item.name} />
                                                                 </div>
                                                                 <div>
-                                                                    <p className="text-sm font-black text-slate-900 dark:text-white">{item.name}</p>
+                                                                    <p className="text-sm font-black text-slate-900 dark:text-white">{item.user?.name}</p>
                                                                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{item.service}</p>
                                                                 </div>
                                                             </div>
@@ -485,7 +593,7 @@ export default function AdminDashboard() {
                                             <div className="p-8 rounded-[40px] bg-white dark:bg-obsidian border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden flex flex-col">
                                                 <div className="flex items-center justify-between mb-8">
                                                     <h4 className="text-xl font-black text-slate-900 dark:text-white">Latest Orders</h4>
-                                                    <button className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
+                                                    <button onClick={() => setActiveTab('orders')} className="text-primary text-[10px] font-black uppercase tracking-widest hover:underline cursor-pointer">View All</button>
                                                 </div>
                                                 <div className="overflow-x-auto -mx-8 px-8">
                                                     <table className="w-full text-left">
@@ -497,8 +605,8 @@ export default function AdminDashboard() {
                                                                 <th className="pb-4 px-2 text-right">Value</th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-                                                            {dummyLatestOrders.map(order => (
+                                                        {/* <tbody className="divide-y divide-slate-50 dark:divide-white/5">
+                                                            {orders.map(order => (
                                                                 <tr key={order.id} className="group hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
                                                                     <td className="py-4 px-2 text-xs font-black text-slate-900 dark:text-white tracking-widest">{order.id}</td>
                                                                     <td className="py-4 px-2 text-sm font-bold text-slate-600 dark:text-slate-400">{order.customer}</td>
@@ -513,6 +621,65 @@ export default function AdminDashboard() {
                                                                     <td className="py-4 px-2 text-right text-sm font-black text-slate-900 dark:text-white">{order.value}</td>
                                                                 </tr>
                                                             ))}
+                                                        </tbody> */}
+                                                        <tbody className="divide-y divide-slate-50 dark:divide-white/5">
+
+                                                            {loading ? (
+                                                                <tr>
+                                                                    <td colSpan="4" className="text-center py-6 text-sm text-slate-400">
+                                                                        Loading orders...
+                                                                    </td>
+                                                                </tr>
+                                                            ) : orders.length === 0 ? (
+                                                                <tr>
+                                                                    <td colSpan="4" className="text-center py-6 text-sm text-slate-400">
+                                                                        No orders found
+                                                                    </td>
+                                                                </tr>
+                                                            ) : (
+                                                                orders.map((order) => {
+
+                                                                    const customerName = order.userId?.username || "N/A";
+
+                                                                    return (
+                                                                        <tr key={order._id} className="group hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
+
+                                                                            {/* Order ID */}
+                                                                            <td className="py-4 px-2 text-xs font-black text-slate-900 dark:text-white tracking-widest">
+                                                                                {order._id.slice(-6).toUpperCase()}
+                                                                            </td>
+
+                                                                            {/* Customer */}
+                                                                            <td className="py-4 px-2 text-sm font-bold text-slate-600 dark:text-slate-400">
+                                                                                {customerName}
+                                                                            </td>
+
+                                                                            {/* Status */}
+                                                                            <td className="py-4 px-2">
+                                                                                <span
+                                                                                    className={`text-[9px] font-black px-2 py-1 rounded-full ${order.order_status === 'Delivered'
+                                                                                        ? 'text-emerald-600 bg-emerald-100 dark:bg-emerald-500/10'
+                                                                                        : order.order_status === 'Processing'
+                                                                                            ? 'text-amber-600 bg-amber-100 dark:bg-amber-500/10'
+                                                                                            : order.order_status === 'Pending'
+                                                                                                ? 'text-blue-600 bg-blue-100 dark:bg-blue-500/10'
+                                                                                                : 'text-rose-600 bg-rose-100 dark:bg-rose-500/10'
+                                                                                        }`}
+                                                                                >
+                                                                                    {order.order_status}
+                                                                                </span>
+                                                                            </td>
+
+                                                                            {/* Value */}
+                                                                            <td className="py-4 px-2 text-right text-sm font-black text-slate-900 dark:text-white">
+                                                                                ₹{order.total_amount?.toLocaleString()}
+                                                                            </td>
+
+                                                                        </tr>
+                                                                    );
+                                                                })
+                                                            )}
+
                                                         </tbody>
                                                     </table>
                                                 </div>
@@ -534,8 +701,8 @@ export default function AdminDashboard() {
                                                             </tr>
                                                         </thead>
                                                         <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-                                                            {dummyLatestPayments.map(pay => (
-                                                                <tr key={pay.id} className="group hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
+                                                            {payments.slice(0, 5).map(pay => (
+                                                                <tr key={pay._id} className="group hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
                                                                     <td className="py-4 px-2 flex items-center gap-3">
                                                                         <div className={`size-1.5 rounded-full ${pay.status === 'success' ? 'bg-emerald-500' : 'bg-amber-500'}`}></div>
                                                                         <span className="text-xs font-black text-slate-900 dark:text-white tracking-widest">{pay.id}</span>

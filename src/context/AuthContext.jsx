@@ -100,12 +100,13 @@ export const AuthProvider = ({ children }) => {
     //     }
     // };
 
-    const register = async (name, email, phone, password) => {
+    const register = async (name, email, username, phone, password) => {
         try {
-            const res = await axios.post(`${API_BASE_URL}/users/auth`, { name, email, phone, password });
+            const res = await axios.post(`${API_BASE_URL}/users/auth`, { name, email, username, phone, password });
             setUser(res.data.user);
             localStorage.setItem('token', res.data.token);
             localStorage.setItem('user', JSON.stringify(res.data.user));
+            localStorage.setItem('role', res.data.user.role);
             return { success: true };
         } catch (err) {
             return { success: false, message: err.response?.data?.message || 'Registration failed' };
